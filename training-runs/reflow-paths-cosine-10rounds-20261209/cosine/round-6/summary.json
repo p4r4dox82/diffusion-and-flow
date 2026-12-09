@@ -1,0 +1,57 @@
+{
+  "format_version": 1,
+  "model_type": "conditional_ve_reflow",
+  "source_family": "cosine",
+  "reflow_round": 6,
+  "prior_std": 1.0,
+  "condition_domain": {
+    "mean_min": -4.0,
+    "mean_max": 4.0,
+    "variance_min": 0.09,
+    "variance_max": 1.44,
+    "weight_min": 0.1,
+    "weight_max": 0.9
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "steps": 20000,
+  "teacher_checkpoint": "C:\\Users\\minjae\\Desktop\\Archives\\diffusion-and-flow\\training-runs\\reflow-paths-cosine-10rounds-20261209\\cosine\\round-5\\velocity.pt",
+  "teacher_sha256": "544b6c59850e614a90169f9be6588935864860a4fb2803b679df8191deddc1e1",
+  "teacher_time_end": 1.0,
+  "teacher_steps": 320,
+  "teacher_integration_mae": 4.9559348553884774e-06,
+  "teacher_integration_max_error": 0.00032895803451538086,
+  "train_pairs": 65536,
+  "validation_pairs": 8192,
+  "seed": 20261270,
+  "batch_size": 512,
+  "lr": 0.0003,
+  "lr_schedule": "cosine decay to 0.1x",
+  "init": "fresh",
+  "device": "cpu",
+  "loss": "normalized paired linear velocity MSE",
+  "initial_normalized_mse": 4.1382341384887695,
+  "final_normalized_mse": 0.0028955452144145966,
+  "history": [
+    [
+      5000,
+      0.015411813743412495
+    ],
+    [
+      10000,
+      0.005212964024394751
+    ],
+    [
+      15000,
+      0.003441590117290616
+    ],
+    [
+      20000,
+      0.0028955452144145966
+    ]
+  ],
+  "seconds": 61.26600000000326
+}
