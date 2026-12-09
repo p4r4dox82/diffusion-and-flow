@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PropagationPlot } from './PropagationPlot.jsx';
 import { STEPS } from '../lib/flowSimulation.js';
-import MathFormula from './Math.jsx';
 import { trajectoryLinearity } from '../lib/trajectoryMetrics.js';
 
 const assets=`${import.meta.env.BASE_URL}flow-models/`;
@@ -81,7 +80,6 @@ export default function FlowPropagation({ variant='fm' }) {
   return <div ref={container} className="score-experiment-layout flow-experiment-layout"><div className="score-interactive">
     <div className="visual-heading"><strong>{reflow?'Teacher와 Reflow 결과를 직접 전파하기':'학습된 Flow Matching으로 직접 전파하기'}</strong><span>{reflow?(continuous?`${pathLabel} FM teacher · Reflow 1·3·5·10회`:'저장된 target별 Teacher · Reflow'):`조건부 ${pathLabel}`}</span></div>
     <p className="small">{reflow?(continuous?'선택한 FM teacher와 그 teacher에서 순차 학습한 Reflow 1·3·5·10회 결과입니다. 모든 모델은 같은 목표 분포와 초기 입자에서 출발합니다. Linear·Cos/Sin은 학습 시간 s = 0 → 1을 그대로 사용합니다. VP·VE teacher의 u = 0 → 0.999는 공통 진행률 s = 0 → 1에 맞추며 속도에도 시간 미분 계수를 적용합니다. 별도의 Cos/Sin 시간 변환은 적용하지 않습니다. 학생은 각 teacher의 endpoint pair를 선형 연결해 학습했습니다.':'실제로 학습된 고정 target 모델입니다. 선택한 목표 분포 안에서 teacher와 각 Reflow 모델이 같은 초기 입자로 출발합니다.'):family?`${family.toUpperCase()} 확산 경로에서 학습한 같은 FM 모델에 Linear와 Cos/Sin 시간 진행을 적용한 비교입니다. Linear는 u = 0.999s, Cos/Sin은 u = 0.999 sin²(πs/2)로 진행합니다. 속도에도 du/ds를 곱해 적분하며, 두 개의 별도 학습 모델은 아닙니다.`:`노이즈와 데이터를 ${path==='cosine'?'Cosine/Sine':'선형'} 보간하는 경로에서 20,000 updates 학습한 조건부 velocity 모델입니다. VP·VE 그래프의 Linear·Cos/Sin 시간 진행과는 다른 학습 경로입니다.`}</p>
-    {reflow&&<div className="flow-rmse-explanation"><h4>RMSE · 일정 속도 직선과의 차이</h4><p className="small">각 입자의 실제 궤적 x(s)를 그 입자 자신의 시작점과 끝점을 일정 속도로 잇는 기준 직선 ℓ(s)와 비교합니다. 전체 생성 구간의 위치 차이를 제곱 평균한 뒤 제곱근을 취합니다.</p><MathFormula block tex={String.raw`\ell(s)=x(0)+s[x(1)-x(0)],\qquad \mathrm{RMSE}=\sqrt{\int_0^1\lvert x(s)-\ell(s)\rvert^2\,\mathrm ds}`} label="s는 0부터 1까지 정규화한 생성 진행률입니다. 화면에서는 저장된 프레임에 사다리꼴 적분을 적용합니다."/><p className="small">단위는 위치 x와 같습니다. 0에 가까울수록 일정 속도의 직선 이동에 가깝습니다. 목표 분포와의 오차를 측정하는 지표는 아닙니다. <strong>‘입자 하나 강조’를 켜면 각 모델 이름 옆에 선택한 입자의 RMSE가 표시됩니다.</strong> 시간 슬라이더와 관계없이 전체 궤적을 평가합니다.</p></div>}
     {error&&<p role="alert">{error}</p>}
     <div role="status" className="score-compute-status">{busy?`${label} 계산 중 · ${progress}%`:run?`${run.particles.toLocaleString()}개 입자 · 64개 궤적 표시 · seed ${run.seed}`:'학습 모델을 불러오는 중…'}</div>
     {run&&<>
