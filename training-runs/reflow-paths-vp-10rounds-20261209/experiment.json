@@ -1,0 +1,25 @@
+{
+  "families": [
+    "vp"
+  ],
+  "source": "training-runs\\reflow-paths-web",
+  "output": "training-runs\\reflow-paths-vp-10rounds-20261209",
+  "rounds": 10,
+  "from_round": 3,
+  "steps": 20000,
+  "teacher_steps": 320,
+  "train_pairs": 65536,
+  "validation_pairs": 8192,
+  "batch_size": 512,
+  "lr": 0.0003,
+  "lr_schedule": "cosine decay to 0.1x",
+  "init": "fresh",
+  "device": "cpu",
+  "threads": 1,
+  "preserved_source_sha256": {
+    "training-runs\\reflow-paths-web\\vp\\round-1\\velocity.pt": "0390a7bd3dc9f0b87712a5adaa1748a75dd1891b39227f368601ec9a6f8e4bd0",
+    "training-runs\\reflow-paths-web\\vp\\round-2\\velocity.pt": "6030a922d672bcff52c6b8b8d502557a917501cfae1fe7ca32ce345fe6804f34",
+    "training-runs\\reflow-paths-web\\vp\\round-3\\velocity.pt": "d631e7982ad5742cbcf6034a5239b1867e74d8765d41bf48637f8568585c1769"
+  },
+  "note": "Same uploaded training protocol; continue each family from its own last round."
+}

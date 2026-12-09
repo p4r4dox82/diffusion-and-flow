@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "model_type": "conditional_ve_reflow",
+  "source_family": "vp",
+  "reflow_round": 1,
+  "prior_std": 1.0,
+  "condition_domain": {
+    "mean_min": -4.0,
+    "mean_max": 4.0,
+    "variance_min": 0.09,
+    "variance_max": 1.44,
+    "weight_min": 0.1,
+    "weight_max": 0.9
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "steps": 20000,
+  "teacher_checkpoint": "training-runs/vp-path-fm-20000/velocity.pt",
+  "teacher_sha256": "abe89dd14d61a0bb69f63b16dfa78225f655b54d7ec462261a6fd6cecfd20bad",
+  "teacher_time_end": 0.999,
+  "teacher_steps": 320,
+  "teacher_integration_mae": 4.795424683834426e-05,
+  "train_pairs": 65536,
+  "validation_pairs": 8192,
+  "seed": 20261220,
+  "loss": "normalized paired linear velocity MSE",
+  "initial_normalized_mse": 4.220220565795898,
+  "final_normalized_mse": 0.014337608590722084,
+  "history": [
+    [
+      5000,
+      0.043420158326625824
+    ],
+    [
+      10000,
+      0.02062840387225151
+    ],
+    [
+      15000,
+      0.015778658911585808
+    ],
+    [
+      20000,
+      0.014337608590722084
+    ]
+  ],
+  "seconds": 34.92398762493394
+}

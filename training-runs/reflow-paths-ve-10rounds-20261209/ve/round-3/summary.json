@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "model_type": "conditional_ve_reflow",
+  "source_family": "ve",
+  "reflow_round": 3,
+  "prior_std": 19.999997499999843,
+  "condition_domain": {
+    "mean_min": -4.0,
+    "mean_max": 4.0,
+    "variance_min": 0.09,
+    "variance_max": 1.44,
+    "weight_min": 0.1,
+    "weight_max": 0.9
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "steps": 20000,
+  "teacher_checkpoint": "training-runs/reflow-paths-web/ve/round-2/velocity.pt",
+  "teacher_sha256": "90b60e7cbfb412c5bc110aa55b66581751281a2daadc3898f5bda664e448027e",
+  "teacher_time_end": 1.0,
+  "teacher_steps": 320,
+  "teacher_integration_mae": 0.00013591762399300933,
+  "train_pairs": 65536,
+  "validation_pairs": 8192,
+  "seed": 20261240,
+  "loss": "normalized paired linear velocity MSE",
+  "initial_normalized_mse": 0.902066171169281,
+  "final_normalized_mse": 0.0004887069226242602,
+  "history": [
+    [
+      5000,
+      0.003309577703475952
+    ],
+    [
+      10000,
+      0.0009085547062568367
+    ],
+    [
+      15000,
+      0.000585565809160471
+    ],
+    [
+      20000,
+      0.0004887069226242602
+    ]
+  ],
+  "seconds": 31.84977216704283
+}
