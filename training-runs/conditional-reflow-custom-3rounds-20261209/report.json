@@ -1,0 +1,283 @@
+{
+  "condition": [
+    -2.200000047683716,
+    2.700000047683716,
+    0.1599999964237213,
+    0.8100000023841858,
+    0.6499999761581421
+  ],
+  "mixture": {
+    "means": [
+      -2.200000047683716,
+      2.700000047683716
+    ],
+    "stds": [
+      0.3999999955296516,
+      0.9000000013245477
+    ],
+    "weights": [
+      0.6499999761581421,
+      0.3500000238418579
+    ]
+  },
+  "checkpoints": [
+    {
+      "path": "C:\\Users\\minjae\\Desktop\\Archives\\diffusion-and-flow\\training-runs\\conditional-reflow-custom-3rounds-20261209\\teacher-fixed\\velocity.pt",
+      "sha256": "5a8989d41d4ee9de2ad5353398419dcac827d2731ff8d689d6bd5f9cc807edd0"
+    },
+    {
+      "path": "C:\\Users\\minjae\\Desktop\\Archives\\diffusion-and-flow\\training-runs\\conditional-reflow-custom-3rounds-20261209\\round-1\\velocity.pt",
+      "sha256": "d9c9e91481f5d77c18a282f4ef223e5c82e27033bb5e59133cdcc8183cdffc84"
+    },
+    {
+      "path": "C:\\Users\\minjae\\Desktop\\Archives\\diffusion-and-flow\\training-runs\\conditional-reflow-custom-3rounds-20261209\\round-2\\velocity.pt",
+      "sha256": "da796a0ebc6471363fda24dc1fae9440e5007f32d526f4b0d510469b048cba49"
+    },
+    {
+      "path": "C:\\Users\\minjae\\Desktop\\Archives\\diffusion-and-flow\\training-runs\\conditional-reflow-custom-3rounds-20261209\\round-3\\velocity.pt",
+      "sha256": "e8428f4d7b2d6b384b43df4f8d1dd51f26d07334c9624e6a14b969878abede7f"
+    }
+  ],
+  "particles": 4096,
+  "seed": 31415,
+  "reference_steps": 512,
+  "reference_solver": "heun",
+  "dense": [
+    {
+      "round": 0,
+      "target_w1": 0.13371188938617706,
+      "paired_mae_to_original_teacher": 0.0,
+      "reference_refinement_mae": 4.786284080182668e-06,
+      "chord_mse": 0.04627882812519035,
+      "velocity_deviation": 1.0567853931738385
+    },
+    {
+      "round": 1,
+      "target_w1": 0.13513320684432983,
+      "paired_mae_to_original_teacher": 0.009233588352799416,
+      "reference_refinement_mae": 6.309365744527895e-06,
+      "chord_mse": 1.8085912930878759e-06,
+      "velocity_deviation": 0.0001255933517517722
+    },
+    {
+      "round": 2,
+      "target_w1": 0.13609403371810913,
+      "paired_mae_to_original_teacher": 0.010092200711369514,
+      "reference_refinement_mae": 5.747642717324197e-06,
+      "chord_mse": 5.87096367007614e-07,
+      "velocity_deviation": 2.6915577170459144e-05
+    },
+    {
+      "round": 3,
+      "target_w1": 0.13805624842643738,
+      "paired_mae_to_original_teacher": 0.011423394083976746,
+      "reference_refinement_mae": 5.122961738379672e-06,
+      "chord_mse": 2.4294201764277147e-07,
+      "velocity_deviation": 1.4406094470000262e-05
+    }
+  ],
+  "few_step": [
+    {
+      "round": 0,
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 1.383456826210022,
+      "mae_to_own_dense": 1.321471095085144,
+      "mae_to_original_teacher_dense": 1.321471095085144
+    },
+    {
+      "round": 0,
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 0.736412525177002,
+      "mae_to_own_dense": 0.6524869799613953,
+      "mae_to_original_teacher_dense": 0.6524869799613953
+    },
+    {
+      "round": 0,
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 0.4619620144367218,
+      "mae_to_own_dense": 0.3458396792411804,
+      "mae_to_original_teacher_dense": 0.3458396792411804
+    },
+    {
+      "round": 0,
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 0.2626744508743286,
+      "mae_to_own_dense": 0.14597824215888977,
+      "mae_to_original_teacher_dense": 0.14597824215888977
+    },
+    {
+      "round": 0,
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 0.1806212216615677,
+      "mae_to_own_dense": 0.06042017042636871,
+      "mae_to_original_teacher_dense": 0.06042017042636871
+    },
+    {
+      "round": 0,
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.15670965611934662,
+      "mae_to_own_dense": 0.03195521980524063,
+      "mae_to_original_teacher_dense": 0.03195521980524063
+    },
+    {
+      "round": 1,
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 0.13854292035102844,
+      "mae_to_own_dense": 0.035955190658569336,
+      "mae_to_original_teacher_dense": 0.04100998491048813
+    },
+    {
+      "round": 1,
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 0.13551998138427734,
+      "mae_to_own_dense": 0.028278948739171028,
+      "mae_to_original_teacher_dense": 0.033895429223775864
+    },
+    {
+      "round": 1,
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 0.1345984935760498,
+      "mae_to_own_dense": 0.021373501047492027,
+      "mae_to_original_teacher_dense": 0.027878552675247192
+    },
+    {
+      "round": 1,
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 0.13443107903003693,
+      "mae_to_own_dense": 0.01463937945663929,
+      "mae_to_original_teacher_dense": 0.022013496607542038
+    },
+    {
+      "round": 1,
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 0.13487286865711212,
+      "mae_to_own_dense": 0.008617263287305832,
+      "mae_to_original_teacher_dense": 0.01645502820611
+    },
+    {
+      "round": 1,
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.1347932666540146,
+      "mae_to_own_dense": 0.004449278116226196,
+      "mae_to_original_teacher_dense": 0.012674436904489994
+    },
+    {
+      "round": 2,
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 0.13833260536193848,
+      "mae_to_own_dense": 0.01657320000231266,
+      "mae_to_original_teacher_dense": 0.024547748267650604
+    },
+    {
+      "round": 2,
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 0.1375293731689453,
+      "mae_to_own_dense": 0.01313562411814928,
+      "mae_to_original_teacher_dense": 0.021182894706726074
+    },
+    {
+      "round": 2,
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 0.1370634287595749,
+      "mae_to_own_dense": 0.010334441438317299,
+      "mae_to_original_teacher_dense": 0.018365200608968735
+    },
+    {
+      "round": 2,
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 0.1368870586156845,
+      "mae_to_own_dense": 0.007464313413947821,
+      "mae_to_original_teacher_dense": 0.016008298844099045
+    },
+    {
+      "round": 2,
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 0.1364404559135437,
+      "mae_to_own_dense": 0.004908321425318718,
+      "mae_to_original_teacher_dense": 0.014061040244996548
+    },
+    {
+      "round": 2,
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.13621225953102112,
+      "mae_to_own_dense": 0.0027580764144659042,
+      "mae_to_original_teacher_dense": 0.012328008189797401
+    },
+    {
+      "round": 3,
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 0.13766536116600037,
+      "mae_to_own_dense": 0.012170717120170593,
+      "mae_to_original_teacher_dense": 0.021579084917902946
+    },
+    {
+      "round": 3,
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 0.13854286074638367,
+      "mae_to_own_dense": 0.008922707289457321,
+      "mae_to_original_teacher_dense": 0.018345918506383896
+    },
+    {
+      "round": 3,
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 0.138488307595253,
+      "mae_to_own_dense": 0.006743960082530975,
+      "mae_to_original_teacher_dense": 0.016029808670282364
+    },
+    {
+      "round": 3,
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 0.1380593627691269,
+      "mae_to_own_dense": 0.004942785948514938,
+      "mae_to_original_teacher_dense": 0.014634442515671253
+    },
+    {
+      "round": 3,
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 0.138153538107872,
+      "mae_to_own_dense": 0.003387266304343939,
+      "mae_to_original_teacher_dense": 0.013719240203499794
+    },
+    {
+      "round": 3,
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.13810086250305176,
+      "mae_to_own_dense": 0.0019650161266326904,
+      "mae_to_original_teacher_dense": 0.012701059691607952
+    }
+  ],
+  "target_sample_baseline_w1": 0.07128728181123734,
+  "notes": [
+    "Round 0 is the existing conditional teacher with exactly fixed condition.",
+    "Each Reflow round learns endpoints of the immediately preceding round.",
+    "Identical unseen source and target samples for every evaluation round.",
+    "Dense reference uses [0,1]; old conditional comparison also uses [0,1] for FM.",
+    "Reflow may accumulate teacher bias; lower few-step error need not lower target W1.",
+    "In one dimension deterministic ODE transport is monotone; later exact Reflow rounds may change little.",
+    "Empirical target-target W1 is a finite-sample reference, not a confidence interval."
+  ]
+}

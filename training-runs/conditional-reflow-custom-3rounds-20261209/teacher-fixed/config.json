@@ -1,0 +1,37 @@
+{
+  "preset": "conditional-custom-fixed",
+  "mixture": {
+    "means": [
+      -2.200000047683716,
+      2.700000047683716
+    ],
+    "stds": [
+      0.3999999955296516,
+      0.9000000013245477
+    ],
+    "weights": [
+      0.6499999761581421,
+      0.3500000238418579
+    ]
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "path": "cosine",
+  "schedule": "trigonometric_noise_to_data",
+  "steps": 20000,
+  "reflow_round": 0,
+  "condition": [
+    -2.200000047683716,
+    2.700000047683716,
+    0.1599999964237213,
+    0.8100000023841858,
+    0.6499999761581421
+  ],
+  "source_conditional_checkpoint": "C:\\Users\\minjae\\Desktop\\Archives\\diffusion-and-flow\\training-runs\\conditional-baseline\\cosine\\model.pt",
+  "source_conditional_sha256": "672db3a7b7d9ad777c9b0be5b9e6ad62c84393148d1aeb8cfc5161b4a2c15ddd",
+  "fixed_condition_max_abs_error": 2.384185791015625e-06,
+  "reduction": "Absorb fixed normalized condition into first linear bias; no retraining"
+}

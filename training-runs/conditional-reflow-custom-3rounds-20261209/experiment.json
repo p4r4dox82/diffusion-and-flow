@@ -1,0 +1,26 @@
+{
+  "teacher": "training-runs\\conditional-baseline\\cosine\\model.pt",
+  "output": "training-runs\\conditional-reflow-custom-3rounds-20261209",
+  "rounds": 3,
+  "steps": 10000,
+  "teacher_steps": 512,
+  "reference_steps": 512,
+  "particles": 4096,
+  "seed": 2026,
+  "eval_seed": 31415,
+  "condition": [
+    -2.200000047683716,
+    2.700000047683716,
+    0.1599999964237213,
+    0.8100000023841858,
+    0.6499999761581421
+  ],
+  "batch_size": 512,
+  "lr": 0.0003,
+  "train_pairs": 16384,
+  "validation_pairs": 4096,
+  "init": "teacher",
+  "device": "cpu",
+  "threads": 1,
+  "pipeline": "conditional cosine teacher -> fixed teacher -> sequential Reflow rounds"
+}

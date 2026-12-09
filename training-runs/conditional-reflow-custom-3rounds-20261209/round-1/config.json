@@ -1,0 +1,45 @@
+{
+  "preset": "conditional-custom-fixed",
+  "mixture": {
+    "means": [
+      -2.200000047683716,
+      2.700000047683716
+    ],
+    "stds": [
+      0.3999999955296516,
+      0.9000000013245477
+    ],
+    "weights": [
+      0.6499999761581421,
+      0.3500000238418579
+    ]
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "schedule": "linear_noise_to_data",
+  "path": "linear",
+  "coupling": "teacher_flow",
+  "reflow_round": 1,
+  "teacher_checkpoint": "C:\\Users\\minjae\\Desktop\\Archives\\diffusion-and-flow\\training-runs\\conditional-reflow-custom-3rounds-20261209\\teacher-fixed\\velocity.pt",
+  "teacher_sha256": "5a8989d41d4ee9de2ad5353398419dcac827d2731ff8d689d6bd5f9cc807edd0",
+  "teacher_schedule": "trigonometric_noise_to_data",
+  "teacher_training_steps": 20000,
+  "teacher_steps": 512,
+  "teacher_solver": "heun",
+  "init": "teacher",
+  "train_pairs": 16384,
+  "validation_pairs": 4096,
+  "validation_size": 8192,
+  "seed": 2126,
+  "steps": 10000,
+  "lr": 0.0003,
+  "batch_size": 512,
+  "device": "cpu",
+  "threads": 1,
+  "time_direction": "t: noise 0 -> teacher endpoint 1",
+  "torch_version": "2.10.0+cu128",
+  "loss": "E[|v((1-t)z+t*teacher(z),t)-(teacher(z)-z)|^2]"
+}
