@@ -25,6 +25,11 @@ export default function MnistIntro() {
   return <section id="diffusion-intro" data-chapter className="chapter mnist-intro">
     <p className="eyebrow">CHAPTER 00 <span>/ DIFFUSION · MNIST</span></p>
     <h2>노이즈에서 손글씨가 태어나기까지</h2>
+    <div className="course-preface">
+      <p className="chapter-intro">이 글에서 살펴볼 핵심은 <strong>Score-based와 Flow-based 생성 모델이 무엇을 배우고, 어떤 규칙으로 노이즈를 데이터로 옮기는가</strong>입니다. 두 접근의 특징을 수학적으로 이해하고, 생성 과정에서 입자의 경로와 전체 분포가 어떻게 달라지는지 함께 비교합니다.</p>
+      <p>먼저 MNIST 손글씨를 통해 무작위 노이즈가 구조를 갖춘 데이터로 변하는 모습을 눈으로 확인합니다. 이 예제는 diffusion의 직관을 돕는 출발점입니다. 이어지는 본문에서는 score를 통한 Reverse SDE·PF ODE의 구성, velocity를 직접 배우는 Flow Matching, 경로를 다시 학습하는 Reflow를 차례로 연결합니다.</p>
+      <p>MNIST로 얻은 시각적 직관을 바탕으로, 이후에는 경로와 분포를 자세히 관찰할 수 있는 1차원 혼합분포 실험을 사용합니다. <strong>학습 대상, 생성 동역학, 중간 분포와 입자 경로의 관계</strong>를 중심으로 읽어 주세요.</p>
+    </div>
     <p className="chapter-intro">Diffusion은 데이터에 노이즈를 조금씩 더하는 과정을 정의하고, 그 반대 방향으로 이미지를 만드는 생성 모델입니다. 28 × 28 픽셀의 손글씨 숫자 MNIST로 먼저 살펴봅니다.</p>
     <div className="intro-steps"><article><span>01 · FORWARD</span><h3>숫자를 노이즈로</h3><p>실제 숫자 이미지에 Gaussian 노이즈를 더합니다. 시간이 흐르면 숫자의 구조가 사라집니다.</p></article><article><span>02 · LEARNING</span><h3>추가한 노이즈 예측</h3><p>U-Net이 현재 이미지와 시간 t를 보고, 섞인 노이즈 ε를 예측하도록 학습합니다.</p></article><article><span>03 · REVERSE</span><h3>노이즈에서 새 숫자로</h3><p>순수 노이즈에서 시작해 예측한 노이즈를 조금씩 제거하며 새로운 숫자를 생성합니다.</p></article></div>
     <p className="chapter-intro">DDPM의 이산시간 확산, 노이즈 예측 학습, 역방향 생성을 차례로 살펴보고 MNIST 결과로 연결합니다. Score와 연속시간 생성 동역학은 Chapter 02에서, Flow Matching과 Reflow는 Chapter 03에서 설명합니다.</p>

@@ -14,6 +14,12 @@ export default function FlowDynamics() {
     <nav className="theory-index" aria-label="Chapter 03 안에서 이동">{flowSections.map(([id,title],i) => <a key={id} href={`#${id}`}><span>03.{i+1}</span>{title}</a>)}</nav>
     <Topic id="flow-matching" number="1" chapter="03" title="Flow Matching: 속도장을 직접 학습하기">
       <p>Score로부터 ODE의 속도장을 구성하는 대신, 표본을 운반할 속도 vθ를 직접 학습할 수 있습니다. <strong>Flow Matching은 선택한 확률 경로를 따라 분포를 움직이는 벡터장을 회귀하는 방법</strong>입니다. 여기서는 노이즈 z와 데이터 y를 독립적으로 짝짓고, Linear·Cosine/Sine 보간을 살펴본 뒤, VP·VE 확산 경로로 확장합니다.</p>
+      <h4>속도를 배우는데, 왜 중간 경로부터 정할까요?</h4>
+      <p>노이즈 분포와 데이터 분포라는 시작·끝만으로는 중간 위치에서 어떤 속도로 움직여야 하는지 정해지지 않습니다. 같은 목적지에 도달하는 흐름은 여러 개입니다. 속도 신경망 vθ(x,s)를 학습하려면 <strong>중간 시각 s의 입력 위치 x와 그 위치에서의 목표 속도</strong>가 필요합니다. 조건부 경로는 이 학습 예제를 계산할 수 있도록 우리가 정하는 규칙입니다.</p>
+      <p>예를 들어 선형 경로에서는 노이즈 z와 데이터 y를 뽑아 xₛ = (1−s)z+sy로 중간 입력을 만들고, 미분한 y−z를 정답 속도로 씁니다. s = 0.5이면 두 끝점의 중간 위치에서 이 속도를 회귀합니다. 이는 실제 데이터가 그 노이즈에서 이동해 왔다는 관측 기록이 아니라, 학습을 위해 정의한 조건부 이동 예제입니다.</p>
+      <ol className="learning-loop"><li>초기 노이즈 z와 실제 데이터 y를 뽑아 한 쌍을 만듭니다. 기본 예제에서는 서로 독립이고, Reflow에서는 직전 모델이 연결한 쌍을 씁니다.</li><li>미분 가능한 계수 a(s), b(s)를 정합니다. 보간 예제의 끝점 조건은 (a(0),b(0)) = (1,0), (a(1),b(1)) = (0,1)입니다.</li><li>임의의 시간 s를 뽑고 xₛ = a(s)z+b(s)y를 계산합니다. 미분 a′(s)z+b′(s)y가 그 예제의 목표 속도입니다.</li><li>신경망에 xₛ와 s를 주고 목표 속도와의 MSE를 줄입니다. 중간의 모든 시간을 순서대로 시뮬레이션할 필요는 없습니다.</li></ol>
+      <Formula name="fmTrainingExample" label="조건부 보간 경로가 입력 위치와 정답 속도를 동시에 제공합니다. 본문의 예제에서 z와 y는 독립입니다." />
+      <p>전체 중간 분포 pₛ는 많은 (z,y) 쌍을 같은 시간 s에서 보았을 때의 분포입니다. 서로 다른 쌍이 같은 위치를 지날 수 있으므로 신경망은 가능한 목표 속도들의 조건부 평균을 배웁니다. 생성할 때는 정답 데이터 y를 주지 않고 새 z만 뽑아 학습한 속도장을 적분합니다. 선택한 경로는 이 중간 분포와 학습 난이도·속도의 크기를 바꾸며, 실제 ODE 입자가 각 학습 쌍의 보간선을 그대로 따라간다는 보장은 없습니다.</p>
       <Formula name="fmGeneralPath" label="노이즈와 데이터를 섞는 두 계수 a(s), b(s)와 목표 속도" />
       <p className="theory-note"><strong>두 방식 모두 생성 시간 s = 0 → 1로 진행합니다.</strong> s = 0에서는 노이즈만 있고 s = 1에서는 데이터에 도달합니다. 진행할수록 노이즈의 계수 a는 줄어들고, 데이터의 계수 b는 0에서 1로 점진적으로 커집니다. 앞의 SDE 시간 τ와는 방향이 반대입니다.</p>
       <div className="dynamics-pair fm-path-explanations">
@@ -45,6 +51,36 @@ export default function FlowDynamics() {
       <Formula name="reflowPath" />
       <Formula name="reflowLoss" label="Teacher의 endpoint pair를 사용하는 Reflow 목적함수" />
       <p>기본 선형 FM에서 z와 실제 데이터 y를 독립적으로 짝지었다면, 여기서는 teacher가 실제로 연결한 (z,ŷ) 쌍을 사용합니다. 손실의 형태는 비슷하지만 <strong>쌍의 결합분포(coupling)가 바뀝니다.</strong> Pair를 준비하는 단계에서는 teacher의 ODE를 적분하는 비용이 듭니다.</p>
+      <h4>왜 Reflow가 직선에 가까운 흐름을 만들까요?</h4>
+      <p>Teacher가 시작점 Aₖ에서 끝점 Bₖ로 돌아가며 이동했더라도, 다음 학습에는 그 중간 궤적을 복사하지 않습니다. 두 끝점만 뽑아 Xₜᵏ = (1−t)Aₖ+tBₖ라는 직선을 다시 만들고, 시간 내내 일정한 변위 Dₖ = Bₖ−Aₖ를 목표 속도로 줍니다. Teacher의 우회를 버리고 시작점과 끝점을 바로 잇는 규칙을 새로 배우는 셈입니다. 아래 t는 정규화한 생성 진행률이며, k = 0은 원래 teacher의 endpoint pair로 수행하는 첫 Reflow에 대응합니다.</p>
+      <Formula name="reflowConditionalMean" label="k번째 입력 쌍을 직선으로 보간하고, 그 조건부 평균 속도를 따라 새 ODE를 만듭니다." />
+      <p>하지만 신경망은 두 끝점 자체가 아니라 현재 위치 x와 시간 t를 봅니다. 같은 시각·위치에 서로 다른 목표 속도가 모이면 하나를 모두 만족시킬 수 없습니다. 제곱오차의 최적해는 가능한 속도들의 조건부 평균입니다. 다음 분해에서 마지막 항을 0으로 만드는 w = vₖ가 이상적인 회귀 해가 됩니다.</p>
+      <Formula name="reflowProjection" label="조건부 평균의 직교투영 성질. 정확한 회귀에서도 서로 다른 목표 속도의 조건부 분산은 남을 수 있습니다." />
+      <p>따라서 학습 예제의 보간선이 직선이라는 사실만으로 새 ODE의 각 궤적이 즉시 직선이 되지는 않습니다. Reflow는 새 ODE가 실제로 연결한 (Z₀ᵏ,Z₁ᵏ)를 다음 끝점 쌍으로 사용해, 같은 과정을 반복합니다. 이때 연결 쌍 자체가 바뀌며, 이상적인 조건에서는 시작·도착 주변 분포를 유지하면서 운반 비용과 비직선성에 쓸 수 있는 여지를 줄입니다.</p>
+      <h4>수학적으로 어떤 양이 줄어드나요?</h4>
+      <p>여기서 직선은 공간적으로 곧은 경로이면서 시간에 대해서도 일정 속도로 움직이는 경로를 뜻합니다. 각 궤적의 평균 속도는 Z₁ᵏ−Z₀ᵏ이므로, 이 평균과 순간 속도의 차이를 전체 입자와 시간에 걸쳐 평균한 Sₖ를 정의합니다.</p>
+      <Formula name="reflowStraightness" label="Sₖ는 속도에 기반한 평균 비직선성입니다. 0이면 거의 모든 입자가 일정 속도의 직선을 따릅니다." />
+      <details className="theory-details"><summary>조건부 분산 분해로 보는 Reflow의 감소 관계</summary>
+        <p>유한한 2차 모멘트, 필요한 적분 가능성·정칙성·ODE 해의 유일성, 정확한 조건부 평균 회귀와 연속시간 적분을 가정합니다. 이때 Zₜᵏ와 Xₜᵏ의 주변 분포가 같습니다. Cₖ는 입력 끝점 쌍의 평균 제곱 거리, Rₖ는 그 보간 위치만 보고는 구별할 수 없는 목표 속도의 평균 잔차입니다.</p>
+        <Formula name="reflowEnergy" label="Cₖ의 감소량은 회귀의 조건부 분산 Rₖ와 새 ODE의 비직선성 Sₖ의 합입니다." />
+        <p>조건부 평균의 분산 분해로 속도 에너지는 Cₖ−Rₖ가 됩니다. 또 Z₁ᵏ−Z₀ᵏ = ∫₀¹ Żₜᵏ dt이므로, 순간 속도에서 평균 속도를 뺀 제곱을 전개하면 Sₖ = 속도 에너지 − Cₖ₊₁입니다. 두 식을 합치면 위 감소 관계를 얻습니다. Cₖ₊₁ ≤ Cₖ는 각 회차의 Sₖ₊₁ ≤ Sₖ를 뜻하지 않습니다.</p>
+      </details>
+      <details className="theory-details"><summary>유한한 횟수 안에 무조건 완전한 직선이 될까요?</summary>
+      <p><strong>일반적인 고차원 흐름에는 그런 유한 회차 보장이 없습니다.</strong> 위 관계를 N회 더하면 다음 상계를 얻습니다. 이는 처음 N개 중 가장 작은 평균 비직선성과 회차 평균이 O(1/N)으로 제어된다는 뜻입니다. 마지막 회차의 Sₙ이 매번 줄거나 각 입자의 오차가 매번 줄어든다는 뜻은 아닙니다.</p>
+      <Formula name="reflowRate" label="이상적인 반복에서의 평균·최선 회차 상계. 모든 k에 대해 Sₖ₊₁ ≤ Sₖ라는 명제와 구별합니다." />
+      <p>무한히 반복하고 같은 가정을 유지하면 비음수 Sₖ의 합이 유한하므로 Sₖ → 0입니다. 그러나 유한한 N에서 C₀/N은 보통 양수이므로 Sₖ = 0을 강제하지 않습니다. 이 결과만으로 끝점 결합이나 신경망 가중치가 하나의 해로 수렴한다거나, 유한 step 생성의 품질이 보장된다고 결론 내릴 수도 없습니다. 실제 학습에서는 회귀·표본·적분 오차가 더해져 이상적인 감소 관계 자체에도 오차가 생깁니다.</p>
+      <details className="theory-details"><summary>현재 1D 실험에는 특별한 점이 있나요?</summary>
+        <p>있습니다. 고정한 목표 조건에서 1차원 ODE의 해가 유일하면 서로 다른 입자의 순서가 뒤집히지 않습니다. 따라서 정확한 teacher의 끝점 함수 T(z)는 단조 증가합니다. z와 T(z)를 잇는 보간 Fₜ도 t &lt; 1에서 일대일이므로, 같은 중간 위치에서 서로 다른 목표 속도가 충돌하지 않습니다.</p>
+        <Formula name="reflowOneDimensional" label="순서를 보존하는 1D teacher에서는 정확한 Reflow 한 번으로 이미 직선 흐름을 얻을 수 있습니다." />
+        <p>즉, 현재의 1D 조건부 실험에서는 정확한 회귀·적분을 가정할 때 한 번이면 충분할 수 있습니다. 화면에서 1·2·3회가 계속 바뀌거나 오차가 남는 것은 고차원 이론상 여러 번이 반드시 필요해서가 아니라, 유한한 신경망 학습과 샘플·적분 근사의 영향을 보여줍니다. 이는 일반 차원에서 유한 회차 직선화를 보장하지 않는다는 설명과 모순되지 않습니다.</p>
+      </details>
+      </details>
+      <details className="theory-details"><summary>화면의 RMSE와 이론의 Sₖ는 어떻게 연결되나요?</summary>
+      <p>화면은 선택한 입자 하나의 위치 궤적과 그 끝점을 잇는 일정 속도 직선 사이의 RMSE를 표시합니다. 위 Sₖ는 모든 입자의 속도 차이를 평균한 양이므로 서로 같은 지표는 아닙니다. 다만 위치 오차는 속도 잔차를 시간 적분한 것이므로, Cauchy–Schwarz 부등식으로 다음 느슨한 상계를 얻습니다.</p>
+      <Formula name="reflowPositionBound" label="전체 입자의 정규화하지 않은 위치 제곱오차는 Sₖ로 제어할 수 있지만, 입자별 RMSE의 단조 감소를 보장하지는 않습니다." />
+      <p className="theory-note">이론 비교는 <strong>Linear 시간 진행</strong>에서 읽어 주세요. Cos/Sin 시간 변환 q(s) = sin²(πs/2)을 적용하면, 원래 직선인 Zq도 s에 대해서는 속도가 바뀌어 기준 직선과의 RMSE가 생깁니다. 공간 경로를 휘게 만든 효과와 시간에 따른 속도 변화는 구별해야 합니다.</p>
+      </details>
+      <p className="small">근거: <a href="https://arxiv.org/abs/2209.03003">Liu, Gong &amp; Liu, Flow Straight and Fast, §3</a>. 위 식은 끝점 비용·조건부 분산·속도 에너지를 사용해 직선화 상계를 풀어 쓴 것입니다.</p>
       <details className="theory-details"><summary>Reflow를 하면 한 step 생성이 보장되나요?</summary><p>이동이 충분히 직선에 가깝고 속도도 거의 일정하면, 전체 변위를 한 번의 Euler step으로 근사하기 쉬워집니다.</p><Formula name="eulerOneStep" /><p>하지만 한 번의 Reflow로 모든 궤적이 완벽히 직선이 되거나 한 step 생성 품질이 보장되지는 않습니다. 유한한 학습·회귀 오차와 적분 오차가 남고 teacher의 오류도 물려받을 수 있습니다. Reflow와 별도의 one-step distillation도 구별해야 합니다.</p></details>
       <p className="theory-note">Reflow의 도착점은 실제 데이터 y가 아니라 teacher가 생성한 ŷ입니다. 이상적인 조건에서 teacher의 끝점 주변 분포를 유지하는 것이 핵심이며, 같은 z가 student에서도 반드시 같은 개별 끝점으로 간다는 보장은 아닙니다. 실제 target 분포에 대한 정확도가 항상 개선되는 것도 아닙니다.</p>
     </Topic>
