@@ -1,0 +1,179 @@
+{
+  "case": "imbalanced",
+  "condition": [
+    -3.0,
+    3.0,
+    0.25,
+    0.25,
+    0.800000011920929
+  ],
+  "particles": 2048,
+  "seed": 31415,
+  "methods": [
+    "VE score PF ODE",
+    "VE-path FM teacher",
+    "Reflow 1 student"
+  ],
+  "reference_steps": 320,
+  "reference_solver": "heun",
+  "teacher_time_end": 0.999,
+  "student_time_end": 1,
+  "reflow_round": 1,
+  "dense": [
+    {
+      "method": "VE score PF ODE",
+      "target_w1": 0.10135722160339355,
+      "w1_to_teacher": null,
+      "chord_mse": 60.63206552555755,
+      "velocity_deviation": 1056.3293869729723
+    },
+    {
+      "method": "VE-path FM teacher",
+      "target_w1": 0.19001388549804688,
+      "w1_to_teacher": null,
+      "chord_mse": 60.15799585697267,
+      "velocity_deviation": 1056.8362985056328
+    },
+    {
+      "method": "Reflow 1 student",
+      "target_w1": 0.3338856101036072,
+      "w1_to_teacher": 0.2337711602449417,
+      "chord_mse": 0.03133000688762659,
+      "velocity_deviation": 0.9167281587613261
+    }
+  ],
+  "few_step": [
+    {
+      "method": "VE score PF ODE",
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 99.67108154296875,
+      "mae_to_own_dense": 102.45065307617188
+    },
+    {
+      "method": "VE score PF ODE",
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 2.6085927486419678,
+      "mae_to_own_dense": 4.8035736083984375
+    },
+    {
+      "method": "VE score PF ODE",
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 2.504002809524536,
+      "mae_to_own_dense": 2.593010425567627
+    },
+    {
+      "method": "VE score PF ODE",
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 1.442441701889038,
+      "mae_to_own_dense": 1.385602593421936
+    },
+    {
+      "method": "VE score PF ODE",
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 1.11222243309021,
+      "mae_to_own_dense": 1.0565505027770996
+    },
+    {
+      "method": "VE score PF ODE",
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.6233223080635071,
+      "mae_to_own_dense": 0.5676473379135132
+    },
+    {
+      "method": "VE-path FM teacher",
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 96.51579284667969,
+      "mae_to_own_dense": 99.45433807373047
+    },
+    {
+      "method": "VE-path FM teacher",
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 4.4642438888549805,
+      "mae_to_own_dense": 4.5399675369262695
+    },
+    {
+      "method": "VE-path FM teacher",
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 1.8591930866241455,
+      "mae_to_own_dense": 1.8203933238983154
+    },
+    {
+      "method": "VE-path FM teacher",
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 1.4248844385147095,
+      "mae_to_own_dense": 1.5404372215270996
+    },
+    {
+      "method": "VE-path FM teacher",
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 0.9878994226455688,
+      "mae_to_own_dense": 1.0928773880004883
+    },
+    {
+      "method": "VE-path FM teacher",
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.47102007269859314,
+      "mae_to_own_dense": 0.5662447214126587
+    },
+    {
+      "method": "Reflow 1 student",
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 1.2078919410705566,
+      "mae_to_own_dense": 1.2438318729400635
+    },
+    {
+      "method": "Reflow 1 student",
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 0.5694056749343872,
+      "mae_to_own_dense": 0.3089756965637207
+    },
+    {
+      "method": "Reflow 1 student",
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 0.43864017724990845,
+      "mae_to_own_dense": 0.23895180225372314
+    },
+    {
+      "method": "Reflow 1 student",
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 0.3314417004585266,
+      "mae_to_own_dense": 0.15060162544250488
+    },
+    {
+      "method": "Reflow 1 student",
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 0.2784108519554138,
+      "mae_to_own_dense": 0.09318511188030243
+    },
+    {
+      "method": "Reflow 1 student",
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.29341915249824524,
+      "mae_to_own_dense": 0.05340223386883736
+    }
+  ],
+  "notes": [
+    "All methods use identical unseen initial positions.",
+    "Reflow learns teacher-generated endpoints, not real data pairs.",
+    "The straight-line Reflow path does not preserve VE intermediate marginals.",
+    "Student time 0..1 corresponds to complete teacher integration 0..0.999; teacher fields rescaled by chain rule."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "default": "vp",
+  "paths": [
+    {
+      "id": "vp",
+      "label": "VP",
+      "file": "fm-vp.json"
+    },
+    {
+      "id": "ve",
+      "label": "VE",
+      "file": "fm-ve.json"
+    },
+    {
+      "id": "interpolation",
+      "label": "Linear / Cosine",
+      "file": "fm.json"
+    }
+  ]
+}

@@ -78,3 +78,14 @@ python -m training.view_mnist_flow --digits 3 8 --backend MacOSX
 ```
 
 The viewer prefers `mnist-flow-3d-1280/trajectories.npz` when available and otherwise falls back to the original 128-particle file. Override with `--input PATH`. All saved particles are displayed by default; `--traces 256` optionally limits the number for responsiveness. The 0–9 checkboxes filter trajectories by their final 15-nearest-neighbor estimated digit. Multiple digits can be selected; All/None buttons select or clear all digits. The time slider and mouse rotation remain available. Labels are estimates from real labeled MNIST references, not ground truth for generated images. Semantic coordinates are a label-based display, not learned latent dynamics.
+
+
+## 100-epoch website export and curated gallery
+
+```bash
+python -m training.visualize_mnist_flow --checkpoint training-runs/mnist/latest.pt --particles 1280 --output training-runs/mnist-flow-3d-e100-1280
+python -m training.export_mnist_flow
+python -m training.curate_mnist_gallery
+```
+
+The website uses 1,280 unfiltered trajectories from the 100-epoch, 200-step checkpoint. The separate curated gallery selects 64 generated images from that pool using 15 nearest real MNIST references in normalized 784D pixel space. Candidates are ranked within their estimated digit by nearest-five mean Euclidean distance penalized by neighbor disagreement. Digits 0–3 contribute seven examples each; 4–9 contribute six each. No generated pixels are changed and no real image replaces a generated example. `public/mnist/curation.json` records source indices, scores, and checkpoint SHA-256. This selected gallery is explicitly labeled and is not a representative quality metric; original unfiltered samples remain available in a separate tab. Gallery selection does not remove or filter the 3D trajectories.

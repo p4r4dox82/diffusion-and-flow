@@ -1,0 +1,60 @@
+{
+  "settings": {
+    "preset": "VE-path comparison / close",
+    "particles": 2048,
+    "steps": 320,
+    "bins": 80,
+    "traces": 32,
+    "prior_stds": [
+      19.999997499999843,
+      19.999997499999843
+    ],
+    "ode_solver": "heun",
+    "time_epsilon": 0.001,
+    "seed": 31415,
+    "mixture": {
+      "means": [
+        -1.0,
+        1.0
+      ],
+      "stds": [
+        0.5,
+        0.5
+      ],
+      "weights": [
+        0.5,
+        0.5
+      ]
+    },
+    "score_training_steps": 20000,
+    "flow_training_steps": 20000,
+    "diffusion": {
+      "kind": "ve",
+      "beta_min": 0.1,
+      "beta_max": 20.0,
+      "sigma_min": 0.01,
+      "sigma_max": 20.0
+    }
+  },
+  "metrics": {
+    "VE score PF ODE": {
+      "target_w1": 0.04548923298716545,
+      "mean": -0.049387652426958084,
+      "std": 1.1025670766830444
+    },
+    "VE path FM ODE": {
+      "target_w1": 0.058371830731630325,
+      "mean": -0.020013703033328056,
+      "std": 1.0972756147384644
+    }
+  },
+  "between_methods_w1": 0.031887028366327286,
+  "paired_endpoint_rmse": 0.04830097407102585,
+  "target_sample_baseline_w1": 0.0607050284743309,
+  "notes": [
+    "Both methods use identical physical initial particles, same condition, VE schedule, time grid and Heun solver.",
+    "Gaussian initialization is a shared approximation to the exact terminal noised-data mixture.",
+    "FM learns a schedule-normalized conditional velocity; weighted loss is related to VE noise regression.",
+    "Matching ideal fields does not imply identical learned fields after finite training."
+  ]
+}

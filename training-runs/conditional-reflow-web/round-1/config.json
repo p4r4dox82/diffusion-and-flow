@@ -1,0 +1,48 @@
+{
+  "kind": "linear",
+  "condition_names": [
+    "mean_1",
+    "mean_2",
+    "variance_1",
+    "variance_2",
+    "weight_1"
+  ],
+  "condition_domain": {
+    "mean_min": -4.0,
+    "mean_max": 4.0,
+    "variance_min": 0.09,
+    "variance_max": 1.44,
+    "weight_min": 0.1,
+    "weight_max": 0.9
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "diffusion": null,
+  "coupling": "conditional_teacher_flow",
+  "reflow_round": 1,
+  "steps": 20000,
+  "time_epsilon": 0.0,
+  "seed": 20261209,
+  "teacher_checkpoint": "training-runs/conditional-baseline/cosine/model.pt",
+  "teacher_sha256": "672db3a7b7d9ad777c9b0be5b9e6ad62c84393148d1aeb8cfc5161b4a2c15ddd",
+  "teacher_training_steps": 20000,
+  "teacher_steps": 256,
+  "teacher_solver": "heun",
+  "train_pairs": 65536,
+  "validation_pairs": 8192,
+  "batch_size": 512,
+  "lr": 0.0003,
+  "lr_schedule": "cosine decay to 0.1x",
+  "device": "cpu",
+  "torch_version": "2.15.0",
+  "loss": "conditional paired velocity MSE",
+  "teacher_integration_validation": {
+    "mean_absolute_error": 9.0490948423394e-06,
+    "max_absolute_error": 0.00013780593872070312,
+    "reference_steps": 512,
+    "count": 512
+  }
+}

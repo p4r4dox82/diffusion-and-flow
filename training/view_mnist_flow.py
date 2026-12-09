@@ -20,7 +20,8 @@ def load_coordinates(path, projection, traces=None, digits=None):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    default=Path('training-runs/mnist-flow-3d-1280/trajectories.npz')
+    default=Path('training-runs/mnist-flow-3d-e100-1280/trajectories.npz')
+    if not default.exists():default=Path('training-runs/mnist-flow-3d-1280/trajectories.npz')
     if not default.exists():default=Path('training-runs/mnist-flow-3d/trajectories.npz')
     parser.add_argument('--input',type=Path,default=default)
     parser.add_argument('--projection',choices=['semantic','pca'],default='semantic')

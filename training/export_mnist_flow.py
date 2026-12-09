@@ -3,7 +3,7 @@ import argparse,json
 from pathlib import Path
 import numpy as np
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--input',type=Path,default=Path('training-runs/mnist-flow-3d-1280/trajectories.npz'))
+p.add_argument('--input',type=Path,default=Path('training-runs/mnist-flow-3d-e100-1280/trajectories.npz'))
 p.add_argument('--output',type=Path,default=Path('public/mnist-flow'))
 a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
 with np.load(a.input) as d:

@@ -419,49 +419,208 @@
   "reverse": [
     {
       "step": 200,
-      "image": "reverse-0.png"
+      "image": "curated-reverse-200.png"
+    },
+    {
+      "step": 190,
+      "image": "curated-reverse-190.png"
+    },
+    {
+      "step": 180,
+      "image": "curated-reverse-180.png"
+    },
+    {
+      "step": 170,
+      "image": "curated-reverse-170.png"
     },
     {
       "step": 160,
-      "image": "reverse-1.png"
+      "image": "curated-reverse-160.png"
+    },
+    {
+      "step": 150,
+      "image": "curated-reverse-150.png"
+    },
+    {
+      "step": 140,
+      "image": "curated-reverse-140.png"
+    },
+    {
+      "step": 130,
+      "image": "curated-reverse-130.png"
     },
     {
       "step": 120,
-      "image": "reverse-2.png"
+      "image": "curated-reverse-120.png"
+    },
+    {
+      "step": 110,
+      "image": "curated-reverse-110.png"
+    },
+    {
+      "step": 100,
+      "image": "curated-reverse-100.png"
+    },
+    {
+      "step": 90,
+      "image": "curated-reverse-90.png"
     },
     {
       "step": 80,
-      "image": "reverse-3.png"
+      "image": "curated-reverse-80.png"
+    },
+    {
+      "step": 70,
+      "image": "curated-reverse-70.png"
+    },
+    {
+      "step": 60,
+      "image": "curated-reverse-60.png"
+    },
+    {
+      "step": 50,
+      "image": "curated-reverse-50.png"
     },
     {
       "step": 40,
-      "image": "reverse-4.png"
+      "image": "curated-reverse-40.png"
+    },
+    {
+      "step": 30,
+      "image": "curated-reverse-30.png"
+    },
+    {
+      "step": 20,
+      "image": "curated-reverse-20.png"
+    },
+    {
+      "step": 10,
+      "image": "curated-reverse-10.png"
     },
     {
       "step": 0,
-      "image": "reverse-5.png"
+      "image": "curated-reverse-0.png"
     }
   ],
   "forward": [
     {
       "step": 0,
-      "image": "forward-0.png"
+      "image": "curated-forward-0.png"
+    },
+    {
+      "step": 10,
+      "image": "curated-forward-10.png"
+    },
+    {
+      "step": 20,
+      "image": "curated-forward-20.png"
+    },
+    {
+      "step": 30,
+      "image": "curated-forward-30.png"
+    },
+    {
+      "step": 40,
+      "image": "curated-forward-40.png"
     },
     {
       "step": 50,
-      "image": "forward-1.png"
+      "image": "curated-forward-50.png"
+    },
+    {
+      "step": 60,
+      "image": "curated-forward-60.png"
+    },
+    {
+      "step": 70,
+      "image": "curated-forward-70.png"
+    },
+    {
+      "step": 80,
+      "image": "curated-forward-80.png"
+    },
+    {
+      "step": 90,
+      "image": "curated-forward-90.png"
     },
     {
       "step": 100,
-      "image": "forward-2.png"
+      "image": "curated-forward-100.png"
+    },
+    {
+      "step": 110,
+      "image": "curated-forward-110.png"
+    },
+    {
+      "step": 120,
+      "image": "curated-forward-120.png"
+    },
+    {
+      "step": 130,
+      "image": "curated-forward-130.png"
+    },
+    {
+      "step": 140,
+      "image": "curated-forward-140.png"
     },
     {
       "step": 150,
-      "image": "forward-3.png"
+      "image": "curated-forward-150.png"
+    },
+    {
+      "step": 160,
+      "image": "curated-forward-160.png"
+    },
+    {
+      "step": 170,
+      "image": "curated-forward-170.png"
+    },
+    {
+      "step": 180,
+      "image": "curated-forward-180.png"
+    },
+    {
+      "step": 190,
+      "image": "curated-forward-190.png"
     },
     {
       "step": 200,
-      "image": "forward-4.png"
+      "image": "curated-forward-200.png"
     }
-  ]
+  ],
+  "curated": "curated.png",
+  "curation": {
+    "samples": 64,
+    "poolSize": 1280,
+    "atypicalCount": 5,
+    "shuffleSeed": 42,
+    "method": "MNIST pixel-space nearest-neighbor similarity",
+    "details": "curation.json"
+  },
+  "process": {
+    "samples": 16,
+    "selectionSeed": 2026,
+    "sourceIndices": [
+      699,
+      617,
+      1156,
+      731,
+      1168,
+      335,
+      1183,
+      293,
+      447,
+      145,
+      317,
+      758,
+      648,
+      1063,
+      82,
+      609
+    ],
+    "stepInterval": 10,
+    "forwardSource": "curated_generated",
+    "replayMaxPixelError": 0.0,
+    "notes": "Same selected generated images in both directions. Reverse replays original full-pool noise stream; minor numerical differences from smaller inference batch."
+  }
 }

@@ -1,0 +1,467 @@
+{
+  "sourceCheckpoint": "mnist/latest.pt",
+  "checkpointSHA256": "c1878f73dc83beeab24240dc0927022894094fc35d11dabce4ac486a889d61ad",
+  "epochs": 100,
+  "steps": 200,
+  "seed": 42,
+  "poolSize": 1280,
+  "selectedCount": 64,
+  "shuffleSeed": 42,
+  "atypicalCount": 5,
+  "method": "59 nearest-neighbor similarity selections plus 5 less typical examples at the 85th percentile of within-digit dissimilarity score for digits 0,2,3,8 and 65th for digit 5; shuffled with seed 42",
+  "selected": [
+    {
+      "index": 703,
+      "category": "similar",
+      "estimatedDigit": 4,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.730306625366211
+    },
+    {
+      "index": 293,
+      "category": "similar",
+      "estimatedDigit": 6,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.130491256713867
+    },
+    {
+      "index": 843,
+      "category": "similar",
+      "estimatedDigit": 2,
+      "neighborAgreement": 1.0,
+      "rankingScore": 12.421636581420898
+    },
+    {
+      "index": 129,
+      "category": "similar",
+      "estimatedDigit": 3,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.231547355651855
+    },
+    {
+      "index": 699,
+      "category": "similar",
+      "estimatedDigit": 1,
+      "neighborAgreement": 1.0,
+      "rankingScore": 3.3169941902160645
+    },
+    {
+      "index": 522,
+      "category": "similar",
+      "estimatedDigit": 2,
+      "neighborAgreement": 1.0,
+      "rankingScore": 12.224279403686523
+    },
+    {
+      "index": 411,
+      "category": "less_typical",
+      "estimatedDigit": 3,
+      "neighborAgreement": 0.4000000059604645,
+      "rankingScore": 21.50513458251953
+    },
+    {
+      "index": 29,
+      "category": "similar",
+      "estimatedDigit": 8,
+      "neighborAgreement": 0.9333333373069763,
+      "rankingScore": 11.98025894165039
+    },
+    {
+      "index": 1063,
+      "category": "similar",
+      "estimatedDigit": 9,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.364405632019043
+    },
+    {
+      "index": 399,
+      "category": "similar",
+      "estimatedDigit": 6,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.538264274597168
+    },
+    {
+      "index": 470,
+      "category": "similar",
+      "estimatedDigit": 7,
+      "neighborAgreement": 1.0,
+      "rankingScore": 6.843296051025391
+    },
+    {
+      "index": 758,
+      "category": "similar",
+      "estimatedDigit": 0,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.44156551361084
+    },
+    {
+      "index": 815,
+      "category": "similar",
+      "estimatedDigit": 9,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.700485229492188
+    },
+    {
+      "index": 1002,
+      "category": "similar",
+      "estimatedDigit": 3,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.258033752441406
+    },
+    {
+      "index": 750,
+      "category": "similar",
+      "estimatedDigit": 4,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.14695930480957
+    },
+    {
+      "index": 882,
+      "category": "similar",
+      "estimatedDigit": 3,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.482178688049316
+    },
+    {
+      "index": 689,
+      "category": "similar",
+      "estimatedDigit": 9,
+      "neighborAgreement": 0.8666666746139526,
+      "rankingScore": 9.621188163757324
+    },
+    {
+      "index": 1235,
+      "category": "less_typical",
+      "estimatedDigit": 2,
+      "neighborAgreement": 0.5333333611488342,
+      "rankingScore": 22.698287963867188
+    },
+    {
+      "index": 44,
+      "category": "similar",
+      "estimatedDigit": 8,
+      "neighborAgreement": 0.9333333373069763,
+      "rankingScore": 12.252129554748535
+    },
+    {
+      "index": 1183,
+      "category": "similar",
+      "estimatedDigit": 7,
+      "neighborAgreement": 1.0,
+      "rankingScore": 7.708487033843994
+    },
+    {
+      "index": 145,
+      "category": "similar",
+      "estimatedDigit": 8,
+      "neighborAgreement": 0.9333333373069763,
+      "rankingScore": 11.99415111541748
+    },
+    {
+      "index": 983,
+      "category": "similar",
+      "estimatedDigit": 9,
+      "neighborAgreement": 0.9333333373069763,
+      "rankingScore": 8.607213020324707
+    },
+    {
+      "index": 38,
+      "category": "similar",
+      "estimatedDigit": 7,
+      "neighborAgreement": 0.9333333373069763,
+      "rankingScore": 7.968453884124756
+    },
+    {
+      "index": 1256,
+      "category": "similar",
+      "estimatedDigit": 0,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.211301803588867
+    },
+    {
+      "index": 883,
+      "category": "similar",
+      "estimatedDigit": 3,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.439363479614258
+    },
+    {
+      "index": 1168,
+      "category": "similar",
+      "estimatedDigit": 2,
+      "neighborAgreement": 1.0,
+      "rankingScore": 11.149471282958984
+    },
+    {
+      "index": 482,
+      "category": "similar",
+      "estimatedDigit": 9,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.209089279174805
+    },
+    {
+      "index": 184,
+      "category": "similar",
+      "estimatedDigit": 3,
+      "neighborAgreement": 0.9333333373069763,
+      "rankingScore": 10.030448913574219
+    },
+    {
+      "index": 1261,
+      "category": "similar",
+      "estimatedDigit": 4,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.65666675567627
+    },
+    {
+      "index": 478,
+      "category": "similar",
+      "estimatedDigit": 6,
+      "neighborAgreement": 1.0,
+      "rankingScore": 8.836524963378906
+    },
+    {
+      "index": 760,
+      "category": "similar",
+      "estimatedDigit": 1,
+      "neighborAgreement": 1.0,
+      "rankingScore": 3.9209606647491455
+    },
+    {
+      "index": 955,
+      "category": "similar",
+      "estimatedDigit": 5,
+      "neighborAgreement": 1.0,
+      "rankingScore": 11.103765487670898
+    },
+    {
+      "index": 150,
+      "category": "similar",
+      "estimatedDigit": 4,
+      "neighborAgreement": 0.8666666746139526,
+      "rankingScore": 10.117469787597656
+    },
+    {
+      "index": 648,
+      "category": "less_typical",
+      "estimatedDigit": 5,
+      "neighborAgreement": 0.5333333611488342,
+      "rankingScore": 18.558286666870117
+    },
+    {
+      "index": 30,
+      "category": "similar",
+      "estimatedDigit": 2,
+      "neighborAgreement": 1.0,
+      "rankingScore": 11.316375732421875
+    },
+    {
+      "index": 69,
+      "category": "similar",
+      "estimatedDigit": 0,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.128825187683105
+    },
+    {
+      "index": 447,
+      "category": "similar",
+      "estimatedDigit": 5,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.756837844848633
+    },
+    {
+      "index": 709,
+      "category": "similar",
+      "estimatedDigit": 4,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.114083290100098
+    },
+    {
+      "index": 917,
+      "category": "similar",
+      "estimatedDigit": 1,
+      "neighborAgreement": 1.0,
+      "rankingScore": 4.168479919433594
+    },
+    {
+      "index": 137,
+      "category": "similar",
+      "estimatedDigit": 7,
+      "neighborAgreement": 1.0,
+      "rankingScore": 7.403330326080322
+    },
+    {
+      "index": 825,
+      "category": "less_typical",
+      "estimatedDigit": 8,
+      "neighborAgreement": 0.5333333611488342,
+      "rankingScore": 21.716638565063477
+    },
+    {
+      "index": 731,
+      "category": "less_typical",
+      "estimatedDigit": 0,
+      "neighborAgreement": 0.7333333492279053,
+      "rankingScore": 21.795263290405273
+    },
+    {
+      "index": 335,
+      "category": "similar",
+      "estimatedDigit": 5,
+      "neighborAgreement": 1.0,
+      "rankingScore": 11.113412857055664
+    },
+    {
+      "index": 93,
+      "category": "similar",
+      "estimatedDigit": 1,
+      "neighborAgreement": 1.0,
+      "rankingScore": 4.171433448791504
+    },
+    {
+      "index": 569,
+      "category": "similar",
+      "estimatedDigit": 8,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.679807662963867
+    },
+    {
+      "index": 617,
+      "category": "similar",
+      "estimatedDigit": 6,
+      "neighborAgreement": 1.0,
+      "rankingScore": 8.96803092956543
+    },
+    {
+      "index": 196,
+      "category": "similar",
+      "estimatedDigit": 3,
+      "neighborAgreement": 0.9333333373069763,
+      "rankingScore": 10.024452209472656
+    },
+    {
+      "index": 1156,
+      "category": "similar",
+      "estimatedDigit": 2,
+      "neighborAgreement": 1.0,
+      "rankingScore": 12.608514785766602
+    },
+    {
+      "index": 740,
+      "category": "similar",
+      "estimatedDigit": 5,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.850702285766602
+    },
+    {
+      "index": 317,
+      "category": "similar",
+      "estimatedDigit": 0,
+      "neighborAgreement": 1.0,
+      "rankingScore": 8.751484870910645
+    },
+    {
+      "index": 688,
+      "category": "similar",
+      "estimatedDigit": 7,
+      "neighborAgreement": 1.0,
+      "rankingScore": 7.137136936187744
+    },
+    {
+      "index": 888,
+      "category": "similar",
+      "estimatedDigit": 7,
+      "neighborAgreement": 1.0,
+      "rankingScore": 7.679435729980469
+    },
+    {
+      "index": 271,
+      "category": "similar",
+      "estimatedDigit": 6,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.564920425415039
+    },
+    {
+      "index": 131,
+      "category": "similar",
+      "estimatedDigit": 1,
+      "neighborAgreement": 1.0,
+      "rankingScore": 4.215943813323975
+    },
+    {
+      "index": 1070,
+      "category": "similar",
+      "estimatedDigit": 8,
+      "neighborAgreement": 0.8666666746139526,
+      "rankingScore": 11.873270988464355
+    },
+    {
+      "index": 523,
+      "category": "similar",
+      "estimatedDigit": 6,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.178580284118652
+    },
+    {
+      "index": 609,
+      "category": "similar",
+      "estimatedDigit": 2,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.777294158935547
+    },
+    {
+      "index": 82,
+      "category": "similar",
+      "estimatedDigit": 9,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.727724075317383
+    },
+    {
+      "index": 1068,
+      "category": "similar",
+      "estimatedDigit": 0,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.999017715454102
+    },
+    {
+      "index": 830,
+      "category": "similar",
+      "estimatedDigit": 5,
+      "neighborAgreement": 1.0,
+      "rankingScore": 11.018997192382812
+    },
+    {
+      "index": 934,
+      "category": "similar",
+      "estimatedDigit": 4,
+      "neighborAgreement": 1.0,
+      "rankingScore": 10.236814498901367
+    },
+    {
+      "index": 147,
+      "category": "similar",
+      "estimatedDigit": 0,
+      "neighborAgreement": 1.0,
+      "rankingScore": 9.550048828125
+    },
+    {
+      "index": 718,
+      "category": "similar",
+      "estimatedDigit": 1,
+      "neighborAgreement": 1.0,
+      "rankingScore": 4.277094841003418
+    },
+    {
+      "index": 1144,
+      "category": "similar",
+      "estimatedDigit": 1,
+      "neighborAgreement": 1.0,
+      "rankingScore": 3.7203094959259033
+    }
+  ],
+  "notes": [
+    "Generated images only; no real image substitution or pixel editing.",
+    "Curated gallery is not an unbiased quality evaluation.",
+    "Reference labels are used only for post-generation curation."
+  ]
+}

@@ -1,29 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import MathFormula from './Math.jsx';
 import { introSections } from '../data/diffusionMath.js';
 import { Formula, Topic } from './TheoryTopic.jsx';
-
-function NoiseSchedule({ steps }) {
-  const [time, setTime] = useState(Math.round(steps / 2));
-  const schedule = useMemo(() => {
-    const f = t => Math.cos((t / steps + .008) / 1.008 * Math.PI / 2) ** 2;
-    const values = [1];
-    for (let t = 1; t <= steps; t++) {
-      const beta = Math.min(.999, Math.max(.0001, 1 - f(t) / f(t - 1)));
-      values.push(values[t - 1] * (1 - beta));
-    }
-    return values;
-  }, [steps]);
-  const t = Math.min(time, steps);
-  const alpha = schedule[t];
-  const snr = t === 0 ? '∞' : (alpha / (1 - alpha)).toPrecision(3);
-  return <div className="schedule-demo">
-    <div className="visual-heading"><strong>시간을 바꾸면 두 계수가 어떻게 달라질까요?</strong><span>MNIST 코드와 같은 cosine schedule</span></div>
-    <label className="timeline">확산 시간<input type="range" min="0" max={steps} step="1" value={t} onChange={e => setTime(Number(e.target.value))} /><output>t = {t} / {steps}</output></label>
-    <dl className="schedule-values"><div><dt>데이터에 곱하는 계수</dt><dd><MathFormula tex={String.raw`\sqrt{\bar\alpha_t}=${Math.sqrt(alpha).toFixed(4)}`} /></dd></div><div><dt>노이즈에 곱하는 계수</dt><dd><MathFormula tex={String.raw`\sqrt{1-\bar\alpha_t}=${Math.sqrt(1-alpha).toFixed(4)}`} /></dd></div></dl>
-    <p className="small">계수 제곱의 비로 정의한 스케줄 SNR = {snr}. 학습 중에는 이 범위의 여러 시간에서 노이즈를 예측합니다.</p>
-  </div>;
-}
 
 export default function DiffusionTheory({ steps = 200 }) {
   useEffect(() => {
@@ -55,7 +33,6 @@ export default function DiffusionTheory({ steps = 200 }) {
       <Formula name="marginal" label="원본 한 장이 주어졌을 때, 임의의 시간 t에서의 분포" />
       <Formula name="reparameterize" label="중간 단계를 전부 계산하지 않고 xₜ를 바로 만드는 공식" />
       <p>이 ε는 t단계까지 쌓인 노이즈를 하나의 표준정규 변수로 표현한 것입니다. <MathFormula tex={String.raw`\bar\alpha_t\approx1`} />이면 원본의 영향이 크고, <MathFormula tex={String.raw`\bar\alpha_t\approx0`} />이면 원본과 거의 관계없는 노이즈가 됩니다. 마지막 상태가 충분히 Gaussian에 가까워지도록 스케줄과 T를 선택합니다.</p>
-      <NoiseSchedule steps={steps} />
       <details className="theory-details"><summary>왜 누적 노이즈의 분산이 1 − ᾱₜ일까요?</summary><p>독립 Gaussian의 합은 Gaussian입니다. 이전 단계의 조건부 분산에 αₜ를 곱하고 새 노이즈 분산 βₜ를 더하면 다음 관계를 얻습니다. 평균도 단계마다 √αₜ만큼 곱해져 √ᾱₜ x₀가 됩니다.</p><Formula name="gaussianVariance" /><p>이 식은 한 원본에 조건을 건 분포를 설명합니다. 여러 종류의 숫자를 섞은 전체 중간 분포 qₜ가 모든 시간에서 단일 Gaussian이라는 뜻은 아닙니다.</p></details>
     </Topic>
     <Topic id="diffusion-learning" number="3" title="Training: 지금 섞여 있는 노이즈를 예측하기">

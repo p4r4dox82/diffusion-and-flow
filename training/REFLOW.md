@@ -55,3 +55,70 @@ Heun 512 step도 정확한 해가 아니라 수치적 기준입니다. Dense Heu
 Reflow는 실제 target을 새로 학습하는 것이 아니라 teacher의 도착점 분포를 학습합니다. Teacher의 오류도 물려받을 수 있으며 정확한 target W1 향상을 보장하지 않습니다. 유한한 pair와 학생 모델의 회귀 오차, teacher/student의 수치적분 오차도 남습니다. 여러 seed에 대한 일반적인 우월성을 주장하지 않습니다.
 
 참고: [Flow Straight and Fast](https://arxiv.org/abs/2209.03003), [저자 Reflow loss 구현](https://github.com/gnobitab/RectifiedFlow/blob/main/ImageGeneration/losses.py).
+
+## 조건부 Reflow · 웹 연속 target 조절
+
+고정 target Reflow와 별도로, 5개 mixture condition을 입력받는 Reflow를 학습합니다. Teacher와 학생은 같은 condition domain(mean −4~4, variance 0.09~1.44, weight 0.1~0.9)을 사용합니다. 원본 checkpoint는 변경하지 않습니다.
+
+```sh
+python -m training.train_conditional_reflow \
+  --teacher training-runs/conditional-baseline/cosine/model.pt \
+  --output training-runs/conditional-reflow-web --device cpu --rounds 1
+python -m training.export_browser_flows \
+  --conditional-reflow training-runs/conditional-reflow-web
+```
+
+기본값은 서로 다른 condition과 Gaussian z를 사용하는 학습 pair 65,536개, 독립 검증 pair 8,192개, teacher Heun 256 step, 학생 학습 20,000 updates, batch 512입니다. Teacher를 고정하고 (z, Phi_teacher(z,c), c)를 생성하며, 학생은 각 pair의 선형 경로에서 velocity를 회귀합니다. Teacher 가중치로 초기화하되 새로운 Adam optimizer를 사용합니다. 학습률은 0.0003에서 cosine schedule로 0.1배까지 줄입니다. `--rounds`를 늘리면 바로 앞 round를 teacher로 사용합니다. 출력 경로가 이미 있으면 실행을 거부합니다.
+
+이번 1회 학습의 독립 검증 velocity MSE는 0.000723이며 초기 1.095881에서 감소했습니다. 검증 endpoint 512개의 teacher 적분을 Heun 512 step으로 재확인한 평균 차이는 약 0.00000905입니다. 이 값들은 생성 품질 지표나 target 분포에 대한 정확도가 아닙니다. 학생은 teacher의 편향을 물려받을 수 있습니다.
+
+`public/flow-models/reflow-evaluation.json`에는 4개 target condition에 대해 브라우저 보간 적분과 직접 PyTorch Heun 적분을 비교한 오차, teacher와 학생의 dense endpoint 차이, 각 모델의 one-step 오차가 있습니다. 초기 입자 128개와 seed 31415를 공통으로 사용한 수치 검증입니다. 브라우저 추론과 PyTorch 추론의 별도 좌표별 검증값은 `validation.json`에 포함됩니다.
+
+
+## Four conditional teacher families, three sequential rounds
+
+Run `python -m training.train_reflow_paths`, then
+`python -m training.export_reflow_paths`. Each of Linear, Cosine, VP and VE has
+its own chain of three conditional students. Each student learns a linear
+interpolation between the original physical Gaussian prior and endpoints of
+the immediately preceding model, never endpoints of the original teacher
+reused for all rounds. The full continuous mixture domain is retained.
+
+Each round uses 65,536 training pairs, 8,192 independent validation pairs,
+20,000 updates, batch size 512, and Heun 320 for teacher endpoints. Held-out
+step doubling to 640 steps checks integration (mean absolute error <= .01).
+The random student is trained with velocity MSE divided by prior variance;
+input and output scaling by the prior standard deviation makes VE tractable.
+Summaries save validation loss, teacher hash and integration error per round.
+Completed checkpoints are reused when resuming; existing checkpoints are not
+overwritten.
+
+VP/VE describe the **original teacher path**. Their Reflow students use linear
+endpoint interpolation, rather than repeating the VP/VE diffusion kernel. VE
+retains the physical prior standard deviation approximately 20 in every round.
+Teacher VP/VE integration stops at u=.999. For comparison with students, the
+browser displays common progress s in [0,1] with teacher u=.999*s and scales
+the teacher velocity by .999. Students reach s=1. Select the teacher family
+and toggle Teacher/Reflow 1/2/3 independently in the interaction panel.
+More rounds need not improve agreement with the actual target distribution.
+
+Validation results are saved in `public/flow-models/reflow-path-evaluation.json`,
+including checkpoint hashes. Browser velocity parity maximum absolute error
+was 8.62e-5; direct PyTorch/browser Heun320 endpoint comparison (128 particles
+per model, default condition) had maximum mean absolute error 4.09e-4.
+All 16 models had finite trajectories for three target conditions with 2,048
+particles and identical physical priors within each family. These checks
+validate inference, not sample quality. The present VE students broaden the
+endpoint distribution over successive rounds; the interface explicitly notes
+this observed training error rather than implying monotonic improvement.
+
+
+### Two-level web controls
+
+The Reflow panel now selects (1) VP/VE teacher family and (2) Linear/Cos-Sin
+**time progression**. The four UI combinations reuse the two trained chains;
+they are not four independently trained interpolation paths. With q(s)=s or
+sin²(πs/2), each velocity is evaluated at q(s) and multiplied by q′(s). The
+VP/VE teacher additionally maps its original time to .999*q(s). Student
+position grids use the transformed time as well. Round toggles, overlay mode
+and selected-particle linearity metrics work for each combination.

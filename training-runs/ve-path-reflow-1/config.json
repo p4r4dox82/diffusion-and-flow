@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "model_type": "conditional_ve_reflow",
+  "reflow_round": 1,
+  "teacher_checkpoint": "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/ve-path-fm-20000/velocity.pt",
+  "teacher_sha256": "9d2c5604f5eb2ead53b848161ff52e25ec28d62f48c7e99406cdff5226a0ff8f",
+  "teacher_steps": 320,
+  "teacher_solver": "heun",
+  "teacher_time_end": 0.999,
+  "condition_domain": {
+    "mean_min": -4.0,
+    "mean_max": 4.0,
+    "variance_min": 0.09,
+    "variance_max": 1.44,
+    "weight_min": 0.1,
+    "weight_max": 0.9
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "prior_std": 19.999997499999843,
+  "steps": 20000,
+  "train_pairs": 16384,
+  "validation_pairs": 4096,
+  "seed": 2126,
+  "batch_size": 512,
+  "lr": 0.0003,
+  "device": "mps",
+  "init": "fresh",
+  "path": "x_t=(1-t)*z+t*teacher(z,c)",
+  "time_direction": "student t=0..1; teacher u=0..0.999",
+  "loss": "E[|(v_student-(teacher(z,c)-z))/prior_std|^2]",
+  "parameterization": "v_student=prior_std*normalized_velocity(x/prior_std,t,c)"
+}

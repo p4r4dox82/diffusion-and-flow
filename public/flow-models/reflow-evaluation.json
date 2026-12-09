@@ -1,0 +1,121 @@
+{
+  "particles_per_condition": 128,
+  "seed": 31415,
+  "dense_steps": 320,
+  "browser_grid": 385,
+  "conditions": [
+    {
+      "condition": [
+        -3,
+        3,
+        0.25,
+        0.25,
+        0.5
+      ],
+      "browser_vs_direct_heun": [
+        {
+          "mean_absolute_error": 0.0002272156998515129,
+          "max_absolute_error": 0.0037152767181396484
+        },
+        {
+          "mean_absolute_error": 0.0016032448038458824,
+          "max_absolute_error": 0.04057818651199341
+        }
+      ],
+      "student_vs_teacher_dense_mae": 0.023665698245167732,
+      "one_step_mae_to_own_dense": {
+        "teacher": 2.0079102516174316,
+        "reflow": 0.14078736305236816
+      }
+    },
+    {
+      "condition": [
+        -2.2,
+        2.7,
+        0.16,
+        0.81,
+        0.65
+      ],
+      "browser_vs_direct_heun": [
+        {
+          "mean_absolute_error": 0.00028542056679725647,
+          "max_absolute_error": 0.006155908107757568
+        },
+        {
+          "mean_absolute_error": 0.0013522794470191002,
+          "max_absolute_error": 0.016327887773513794
+        }
+      ],
+      "student_vs_teacher_dense_mae": 0.03184537589550018,
+      "one_step_mae_to_own_dense": {
+        "teacher": 1.3853416442871094,
+        "reflow": 0.08440728485584259
+      }
+    },
+    {
+      "condition": [
+        -4,
+        4,
+        0.09,
+        1.44,
+        0.1
+      ],
+      "browser_vs_direct_heun": [
+        {
+          "mean_absolute_error": 0.0004028100520372391,
+          "max_absolute_error": 0.009309768676757812
+        },
+        {
+          "mean_absolute_error": 0.0018629813566803932,
+          "max_absolute_error": 0.039220601320266724
+        }
+      ],
+      "student_vs_teacher_dense_mae": 0.054545558989048004,
+      "one_step_mae_to_own_dense": {
+        "teacher": 0.6191315054893494,
+        "reflow": 0.1377106010913849
+      }
+    },
+    {
+      "condition": [
+        0,
+        0,
+        0.25,
+        0.81,
+        0.5
+      ],
+      "browser_vs_direct_heun": [
+        {
+          "mean_absolute_error": 2.868693263735622e-05,
+          "max_absolute_error": 8.153915405273438e-05
+        },
+        {
+          "mean_absolute_error": 2.8646696591749787e-05,
+          "max_absolute_error": 7.218122482299805e-05
+        }
+      ],
+      "student_vs_teacher_dense_mae": 0.01016705110669136,
+      "one_step_mae_to_own_dense": {
+        "teacher": 0.20276841521263123,
+        "reflow": 0.015078387223184109
+      }
+    }
+  ],
+  "notes": [
+    "Paired numerical error, not a generation-quality metric.",
+    "Browser uses grid-interpolated velocities; reference uses direct PyTorch inference.",
+    "Reflow learns its teacher endpoints, not exact target samples."
+  ],
+  "models": [
+    {
+      "id": "teacher",
+      "checkpoint": "training-runs/conditional-baseline/cosine/model.pt",
+      "sha256": "672db3a7b7d9ad777c9b0be5b9e6ad62c84393148d1aeb8cfc5161b4a2c15ddd"
+    },
+    {
+      "id": "reflow-1",
+      "checkpoint": "training-runs/conditional-reflow-web/round-1/model.pt",
+      "sha256": "c995cd9940faa79f3c526424eb02c84a4d0ca09f332efc49b25454f6df9b93b2"
+    }
+  ]
+}

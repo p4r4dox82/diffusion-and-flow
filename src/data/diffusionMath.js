@@ -7,16 +7,42 @@ export const introSections = [
   ['mnist-results', 'MNIST 생성 결과'],
 ];
 
-export const scoreSections = [
+export const intuitionSections = [
   ['learning-routes', '이동 규칙을 배우는 두 접근'],
+];
+
+export const scoreSections = [
   ['diffusion-score', 'Score와의 연결'],
   ['diffusion-continuous', 'Reverse SDE · PF ODE'],
+  ['vp-ve', 'VP · VE와 전파 비교'],
+];
+
+export const flowSections = [
   ['flow-matching', 'Flow Matching'],
+  ['flow-matching-results', 'Flow Matching 결과'],
   ['reflow', 'Reflow'],
+  ['reflow-results', 'Reflow 결과'],
 ];
 
 export const equations = {
+  noisingKernel: String.raw`x_\tau=a(\tau)x_0+s(\tau)\epsilon,\qquad \epsilon\sim\mathcal N(0,I),\qquad s_\theta(x,\tau)=-\epsilon_\theta(x,\tau)/s(\tau)`,
+  vpVariance: String.raw`\operatorname{Var}(x_\tau)=a^2(\tau)\operatorname{Var}(x_0)+1-a^2(\tau)`,
+  veKernel: String.raw`a(\tau)=1,\qquad r=\sigma_{\max}/\sigma_{\min},\qquad s^2(\tau)=\sigma_{\min}^2(r^{2\tau}-1)`,
+  veSde: String.raw`\mathrm dx=g(\tau)\,\mathrm dW_\tau,\qquad f=0,\qquad g^2(\tau)=\frac{\mathrm d s^2(\tau)}{\mathrm d\tau}=2\log(r)\,\sigma_{\min}^2r^{2\tau}`,
+  veVariance: String.raw`\operatorname{Var}(x_\tau)=\operatorname{Var}(x_0)+s^2(\tau)`,
+
   pfVelocity: String.raw`v_{\mathrm{PF}}(x,\tau)=f(x,\tau)-\tfrac12 g^2(\tau)s_\theta(x,\tau)`,
+  fmDiffusionPath: String.raw`x_u=\alpha(\tau)y+\sigma(\tau)z,\qquad \tau=1-u`,
+  fmDiffusionVelocity: String.raw`v_{\mathrm{cond}}=-\alpha'(\tau)y-\sigma'(\tau)z`,
+  fmVpVelocity: String.raw`v_\theta(x,u)=\tfrac12\beta(\tau)x+\frac{\beta(\tau)}{2\sigma(\tau)}h_\theta(x,u)`,
+  fmVeVelocity: String.raw`v_\theta(x,u)=\frac{g^2(\tau)}{2\sigma(\tau)}h_\theta(x,u)`,
+  fmWeightedLoss: String.raw`\mathcal L=\mathbb E\left[\|h_\theta(x_u,u)+z\|^2\right]=\mathbb E\left[\frac{\|v_\theta-v_{\mathrm{cond}}\|^2}{k^2(\tau)}\right]`,
+  fmGeneralPath: String.raw`x_s=a(s)z+b(s)y,\qquad u_s=\frac{\mathrm dx_s}{\mathrm ds}=a'(s)z+b'(s)y`,
+  fmGeneralLoss: String.raw`\mathcal L_{\mathrm{CFM}}(\theta)=\mathbb E_{z,y,s}\!\left[\left\|v_\theta(x_s,s)-u_s\right\|_2^2\right]`,
+  fmGeneralMarginal: String.raw`v^*(x,s)=\mathbb E[u_s\mid x_s=x],\qquad \frac{\mathrm dx}{\mathrm ds}=v_\theta(x,s)`,
+  fmCosineEndpoints: String.raw`s=0:\ (a,b)=(1,0),\ x_0=z;\qquad s=1:\ (a,b)=(0,1),\ x_1=y`,
+  fmCosinePath: String.raw`x_s=\cos(\tfrac{\pi s}{2})z+\sin(\tfrac{\pi s}{2})y`,
+  fmCosineVelocity: String.raw`u_s=-\tfrac\pi2\sin(\tfrac{\pi s}{2})z+\tfrac\pi2\cos(\tfrac{\pi s}{2})y`,
   fmPath: String.raw`z\sim\mathcal{N}(0,I),\quad y\sim p_{\mathrm{data}},\qquad x_s=(1-s)z+sy,\quad u_s=y-z`,
   fmLoss: String.raw`\mathcal{L}_{\mathrm{CFM}}(\theta)=\mathbb{E}_{z,y,s}\!\left[\left\|v_\theta(x_s,s)-(y-z)\right\|_2^2\right]`,
   fmMarginal: String.raw`v^*(x,s)=\mathbb{E}[y-z\mid x_s=x],\qquad \frac{\mathrm{d}x}{\mathrm{d}s}=v_\theta(x,s)`,

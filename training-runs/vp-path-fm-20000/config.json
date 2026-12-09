@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "model_type": "conditional_vp_path_velocity",
+  "condition_domain": {
+    "mean_min": -4.0,
+    "mean_max": 4.0,
+    "variance_min": 0.09,
+    "variance_max": 1.44,
+    "weight_min": 0.1,
+    "weight_max": 0.9
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "diffusion": {
+    "kind": "vp",
+    "beta_min": 0.1,
+    "beta_max": 20.0,
+    "sigma_min": 0.01,
+    "sigma_max": 20.0
+  },
+  "steps": 20000,
+  "batch_size": 512,
+  "lr": 0.001,
+  "seed": 2026,
+  "time_epsilon": 0.001,
+  "device": "cpu",
+  "threads": 1,
+  "reference": "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/conditional-baseline/vp/model.pt",
+  "reference_sha256": "cc7bf48eaded18d9c749f65e0d8cd22a63602625a60e6c10c6ee36b139bdca34",
+  "path": "x_u = alpha(1-u)*y + sigma(1-u)*epsilon",
+  "target": "beta*x_u/2 - beta*epsilon/(2*sigma)",
+  "loss": "MSE of velocity residual divided by beta/(2*sigma); equivalent to time-weighted physical velocity MSE",
+  "parameterization": "v = beta*x/2 + beta/(2*sigma) * normalized_velocity(x,u,c)",
+  "initialization": "random; no score-model weights, score targets or teacher trajectories used"
+}

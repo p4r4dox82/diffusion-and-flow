@@ -1,0 +1,60 @@
+{
+  "settings": {
+    "preset": "VE-path comparison / imbalanced",
+    "particles": 2048,
+    "steps": 320,
+    "bins": 80,
+    "traces": 32,
+    "prior_stds": [
+      19.999997499999843,
+      19.999997499999843
+    ],
+    "ode_solver": "heun",
+    "time_epsilon": 0.001,
+    "seed": 31415,
+    "mixture": {
+      "means": [
+        -3.0,
+        3.0
+      ],
+      "stds": [
+        0.5,
+        0.5
+      ],
+      "weights": [
+        0.800000011920929,
+        0.19999998807907104
+      ]
+    },
+    "score_training_steps": 20000,
+    "flow_training_steps": 20000,
+    "diffusion": {
+      "kind": "ve",
+      "beta_min": 0.1,
+      "beta_max": 20.0,
+      "sigma_min": 0.01,
+      "sigma_max": 20.0
+    }
+  },
+  "metrics": {
+    "VE score PF ODE": {
+      "target_w1": 0.10135722160339355,
+      "mean": -1.9604747295379639,
+      "std": 2.27994966506958
+    },
+    "VE path FM ODE": {
+      "target_w1": 0.1900138407945633,
+      "mean": -1.7237029075622559,
+      "std": 2.3967673778533936
+    }
+  },
+  "between_methods_w1": 0.23677173256874084,
+  "paired_endpoint_rmse": 0.6115218997001648,
+  "target_sample_baseline_w1": 0.1500145047903061,
+  "notes": [
+    "Both methods use identical physical initial particles, same condition, VE schedule, time grid and Heun solver.",
+    "Gaussian initialization is a shared approximation to the exact terminal noised-data mixture.",
+    "FM learns a schedule-normalized conditional velocity; weighted loss is related to VE noise regression.",
+    "Matching ideal fields does not imply identical learned fields after finite training."
+  ]
+}

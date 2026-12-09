@@ -100,3 +100,52 @@ FM은 `dx/dt=v_phi(x,t)`를 두 PF ODE와 같은 Heun 방법으로 적분합니�
 현재 실험은 각 모델의 학습·prior·적분 근사가 포함된 결과입니다. 한 번의 생성 W1만으로 알고리즘 우열이나 분포 동일성을 주장하지 않습니다.
 
 참고: [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747).
+
+## 웹 Chapter 03 인터랙션
+
+Flow Matching 설명 다음에 Linear / Cosine-Sine 결과를, Reflow 설명 다음에 teacher / Reflow 결과를 표시합니다. Chapter 02와 공통인 `PropagationPlot` 차트로 궤적·현재 histogram·목표 밀도를 그립니다. 재샘플링, 시간 탐색, 입자 강조와 궤적 클릭을 지원합니다.
+
+```sh
+python -m training.export_browser_flows
+npm run dev
+```
+
+Exporter는 이미 학습된 `conditional-baseline/{linear,cosine}/model.pt`, `conditional-reflow-custom-3rounds-20261209/`와 세 preset의 `flow-linear-baseline` / `reflow-baseline` 체크포인트를 읽습니다. 새 모델을 학습하거나 기존 checkpoint를 변경하지 않습니다. `public/flow-models`의 가중치 JSON에 원본 checkpoint 상대 경로와 SHA256을 기록합니다. `validation.json`에는 동일한 입력에 대한 PyTorch 출력이 있습니다.
+
+브라우저는 신경망의 velocity를 시간별 385개 위치 격자에서 평가하고 선형 보간하며, 320 step Heun으로 2,048개 입자를 전파합니다. 64개 궤적을 보여주고, 각 모델은 같은 표준정규 초기 입자를 공유합니다. 표시한 histogram은 현재 시간의 입자 분포이고 점선은 최종 target입니다. 최초 접근 시 worker에서 계산하고, 같은 모델·target에서 재샘플링하면 velocity table을 재사용합니다.
+
+조건부 FM과 새 조건부 Reflow 모두 mean −4~4, variance 0.09~1.44, weight 0.1~0.9를 연속 조절합니다. 새 Reflow 모델이 있으면 `reflow.json`에 동일한 조건부 FM teacher와 각 Reflow round를 내보냅니다. 기본 체크포인트는 `training-runs/conditional-reflow-web/round-1/model.pt`입니다. 다른 경로는 exporter의 `--conditional-reflow`로 지정합니다. 기존 고정 target 결과는 별도 `reflow-fixed.json`과 preset 파일에 보존하며 새 조건부 모델이 없을 때만 legacy 선택 UI를 사용합니다. 학습 절차와 검증은 [Reflow 안내](REFLOW.md#조건부-reflow--웹-연속-target-조절)를 참고하세요.
+
+## VP / VE diffusion-path FM (web)
+
+The experiment path selector loads independently trained conditional velocities:
+`fm-vp.json`, `fm-ve.json`, or the existing Linear/Cosine pair. Both diffusion-path
+models use 20,000 updates and continuous mixture conditions. Reflow keeps its
+conditional Cosine teacher.
+
+With generation time u = 1 − τ, the conditional path is
+x_u = α(τ)y + σ(τ)z and its velocity is −α′(τ)y − σ′(τ)z.
+VP uses vθ = βx/2 + [β/(2σ)]hθ; VE uses vθ = [g²/(2σ)]hθ.
+Both regress hθ toward −z. This is physical conditional velocity MSE weighted by
+1/k(τ)², where k is the multiplier of hθ. It is mathematically related to noise
+regression; weights are initialized and trained independently of the score models.
+
+Train VP with `.venv/bin/python -m training.train_vp_path_flow --device cpu`.
+The existing VE training entry point is `training.train_ve_path_flow`.
+Export both with `.venv/bin/python -m training.export_browser_diffusion_flows`.
+Training scripts refuse to overwrite existing output directories.
+
+The browser integrates with Heun, 320 steps, to u = 0.999 (τ = 0.001), avoiding
+the singular endpoint parameterization. VP starts at N(0,1), VE at a Gaussian
+with standard deviation approximately 20. These are approximations to the
+terminal noised-data distributions. Changing paths preserves the mixture and
+standard-normal random seed, while the physical prior scale changes.
+
+
+The FM panel now has only VP/VE family buttons. Each displays Linear and
+Cos/Sin **time progression** graphs together, using u=.999*s or
+u=.999*sin²(πs/2), respectively, with the chain-rule velocity multiplier.
+These graphs reuse the selected learned diffusion-path velocity; they do not
+represent separately trained Linear/Cosine endpoint interpolations. The UI
+states this distinction explicitly. Original interpolation checkpoints remain
+available on disk. Browser tests verified both VP and VE graph pairs.

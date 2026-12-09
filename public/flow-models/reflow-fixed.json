@@ -1,0 +1,53 @@
+{
+  "default": "custom",
+  "presets": [
+    {
+      "id": "custom",
+      "label": "\uc0ac\uc6a9\uc790 \uc815\uc758 \u00b7 Reflow 1\u20133\ud68c",
+      "condition": [
+        -2.200000047683716,
+        2.700000047683716,
+        0.15999999642372129,
+        0.8100000023841859,
+        0.6499999761581421
+      ],
+      "file": "reflow-custom.json"
+    },
+    {
+      "id": "separated",
+      "label": "\ubd84\ub9ac\ub41c \ub450 \ubaa8\ub4dc",
+      "condition": [
+        -3.0,
+        3.0,
+        0.25,
+        0.25,
+        0.5
+      ],
+      "file": "reflow-separated.json"
+    },
+    {
+      "id": "close",
+      "label": "\uac00\uae4c\uc6b4 \ub450 \ubaa8\ub4dc",
+      "condition": [
+        -1.0,
+        1.0,
+        0.25,
+        0.25,
+        0.5
+      ],
+      "file": "reflow-close.json"
+    },
+    {
+      "id": "imbalanced",
+      "label": "\ubd88\uade0\ud615 \ud63c\ud569",
+      "condition": [
+        -3.0,
+        3.0,
+        0.25,
+        0.25,
+        0.8
+      ],
+      "file": "reflow-imbalanced.json"
+    }
+  ]
+}

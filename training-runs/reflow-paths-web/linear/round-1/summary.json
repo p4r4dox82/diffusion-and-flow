@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "model_type": "conditional_ve_reflow",
+  "source_family": "linear",
+  "reflow_round": 1,
+  "prior_std": 1.0,
+  "condition_domain": {
+    "mean_min": -4.0,
+    "mean_max": 4.0,
+    "variance_min": 0.09,
+    "variance_max": 1.44,
+    "weight_min": 0.1,
+    "weight_max": 0.9
+  },
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "steps": 20000,
+  "teacher_checkpoint": "training-runs/conditional-baseline/linear/model.pt",
+  "teacher_sha256": "a7b5c324a084608a8042009ca522c9c586b9da22b8ce632351a90f48c0d22334",
+  "teacher_time_end": 1.0,
+  "teacher_steps": 320,
+  "teacher_integration_mae": 4.8055071601993404e-06,
+  "train_pairs": 65536,
+  "validation_pairs": 8192,
+  "seed": 20261220,
+  "loss": "normalized paired linear velocity MSE",
+  "initial_normalized_mse": 4.281515598297119,
+  "final_normalized_mse": 0.006619193125516176,
+  "history": [
+    [
+      5000,
+      0.031099429354071617
+    ],
+    [
+      10000,
+      0.011752075515687466
+    ],
+    [
+      15000,
+      0.007735513150691986
+    ],
+    [
+      20000,
+      0.006619193125516176
+    ]
+  ],
+  "seconds": 33.3954359999625
+}
