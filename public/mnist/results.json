@@ -1,0 +1,227 @@
+{
+  "model": "Unconditional DDPM \u00b7 small U-Net",
+  "dataset": "MNIST",
+  "epochs": 40,
+  "trainingExamples": 60000,
+  "steps": 200,
+  "seed": 42,
+  "trainingSeed": 42,
+  "samples": 64,
+  "schedule": "cosine",
+  "device": "mps",
+  "width": 32,
+  "parameters": 271649,
+  "emaDecay": 0.995,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.15305556060473124
+    },
+    {
+      "epoch": 2,
+      "loss": 0.06500873961051305
+    },
+    {
+      "epoch": 3,
+      "loss": 0.057075840304295224
+    },
+    {
+      "epoch": 4,
+      "loss": 0.053547475703557335
+    },
+    {
+      "epoch": 5,
+      "loss": 0.05122806399265925
+    },
+    {
+      "epoch": 6,
+      "loss": 0.04980137981176376
+    },
+    {
+      "epoch": 7,
+      "loss": 0.048359139708677924
+    },
+    {
+      "epoch": 8,
+      "loss": 0.047828834342956546
+    },
+    {
+      "epoch": 9,
+      "loss": 0.04680104368130366
+    },
+    {
+      "epoch": 10,
+      "loss": 0.04645230350891749
+    },
+    {
+      "epoch": 11,
+      "loss": 0.04587743151585261
+    },
+    {
+      "epoch": 12,
+      "loss": 0.044877189344167706
+    },
+    {
+      "epoch": 13,
+      "loss": 0.04493421148459117
+    },
+    {
+      "epoch": 14,
+      "loss": 0.04409468229611715
+    },
+    {
+      "epoch": 15,
+      "loss": 0.04411654127836227
+    },
+    {
+      "epoch": 16,
+      "loss": 0.04383528400460879
+    },
+    {
+      "epoch": 17,
+      "loss": 0.04369328677654266
+    },
+    {
+      "epoch": 18,
+      "loss": 0.043441156152884165
+    },
+    {
+      "epoch": 19,
+      "loss": 0.04333733150760333
+    },
+    {
+      "epoch": 20,
+      "loss": 0.04276896833777428
+    },
+    {
+      "epoch": 21,
+      "loss": 0.042547217696905136
+    },
+    {
+      "epoch": 22,
+      "loss": 0.042717961837848026
+    },
+    {
+      "epoch": 23,
+      "loss": 0.04232910493413607
+    },
+    {
+      "epoch": 24,
+      "loss": 0.042279869651794436
+    },
+    {
+      "epoch": 25,
+      "loss": 0.042046003782749176
+    },
+    {
+      "epoch": 26,
+      "loss": 0.041679071819782254
+    },
+    {
+      "epoch": 27,
+      "loss": 0.04139644423325856
+    },
+    {
+      "epoch": 28,
+      "loss": 0.04168590611815452
+    },
+    {
+      "epoch": 29,
+      "loss": 0.0416668459435304
+    },
+    {
+      "epoch": 30,
+      "loss": 0.041286002399524055
+    },
+    {
+      "epoch": 31,
+      "loss": 0.04135966360569
+    },
+    {
+      "epoch": 32,
+      "loss": 0.041349525700012844
+    },
+    {
+      "epoch": 33,
+      "loss": 0.04098607855240504
+    },
+    {
+      "epoch": 34,
+      "loss": 0.0409133058309555
+    },
+    {
+      "epoch": 35,
+      "loss": 0.04079952435493469
+    },
+    {
+      "epoch": 36,
+      "loss": 0.040688176385561624
+    },
+    {
+      "epoch": 37,
+      "loss": 0.04080357711513837
+    },
+    {
+      "epoch": 38,
+      "loss": 0.040803271790345506
+    },
+    {
+      "epoch": 39,
+      "loss": 0.04026349046627681
+    },
+    {
+      "epoch": 40,
+      "loss": 0.04034536736011505
+    }
+  ],
+  "generated": "samples.png",
+  "reference": "reference.png",
+  "reverse": [
+    {
+      "step": 200,
+      "image": "reverse-0.png"
+    },
+    {
+      "step": 160,
+      "image": "reverse-1.png"
+    },
+    {
+      "step": 120,
+      "image": "reverse-2.png"
+    },
+    {
+      "step": 80,
+      "image": "reverse-3.png"
+    },
+    {
+      "step": 40,
+      "image": "reverse-4.png"
+    },
+    {
+      "step": 0,
+      "image": "reverse-5.png"
+    }
+  ],
+  "forward": [
+    {
+      "step": 0,
+      "image": "forward-0.png"
+    },
+    {
+      "step": 50,
+      "image": "forward-1.png"
+    },
+    {
+      "step": 100,
+      "image": "forward-2.png"
+    },
+    {
+      "step": 150,
+      "image": "forward-3.png"
+    },
+    {
+      "step": 200,
+      "image": "forward-4.png"
+    }
+  ]
+}

@@ -34,6 +34,20 @@ python -m training.sample_score \
 
 로컬에는 각 프리셋 5,000 step으로 학습한 `training-runs/flow-baseline/`이 이미 있으므로 다시 학습하려면 새로운 output 경로를 지정합니다. 기존 선형 보간 FM과 구분되는 새 체크포인트입니다.
 
+## 조건부 mixture 모델
+
+기존 프리셋별 모델과 Reflow는 보존하며, 별도의 조건부 모델로 평균·분산·비중 조합을 입력할 수 있습니다. 현재는 성분 두 개, 평균 [-4,4], 분산 [0.09,1.44], 비중 [0.1,0.9]가 기본 학습 범위입니다. 수식과 표준편차/분산 구분, 지원 범위는 [조건부 학습 안내](training/CONDITIONAL.md)를 참조하세요.
+
+```sh
+python -m training.train_conditional --steps 20000 \
+  --output training-runs/conditional-baseline
+python -m training.sample_conditional \
+  --checkpoint-dir training-runs/conditional-baseline \
+  --means -2.2 2.7 --variances 0.16 0.81 --weights 0.65 0.35 --show
+```
+
+로컬 `conditional-smoke-2000`은 각 2,000 update의 코드 검증용 모델입니다. 같은 checkpoint로 세 프리셋과 custom target을 생성했지만, 아직 품질을 충분히 검증한 최종 모델은 아닙니다. 새 조건부 Reflow는 포함하지 않습니다. 기존 학습 결과 180개 파일의 SHA256 동일성은 검증용 폴더의 preservation manifest로 확인했습니다.
+
 ## 실행
 
 Node.js 22.12 이상이 필요하며, Node.js 24 LTS 사용을 권장합니다.
@@ -126,3 +140,8 @@ python -m training.sample --checkpoint training-runs/smoke-600/separated/models.
 ## Reflow
 
 선형 FM teacher로부터 endpoint pair를 만들고 1회 Reflow를 적용하는 학습·평가 코드를 추가했습니다. 세 target의 로컬 모델은 `training-runs/reflow-baseline/`, 비교 결과는 `training-runs/comparisons/reflow/`에 있습니다. [Reflow 안내](training/REFLOW.md)에 명령과 지표를 정리했습니다.
+
+
+## 웹 설명과 MNIST Diffusion
+
+왼쪽 목차, 단계별 Diffusion / Flow 비교, MNIST DDPM 소개와 실제 생성 결과를 제공합니다. MNIST 학습과 재현 방법은 [MNIST 안내](training/MNIST.md)를 참고하세요. 기존 1D 학습 실험은 그대로 유지합니다.

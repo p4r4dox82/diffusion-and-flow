@@ -1,40 +1,31 @@
-import MethodPanel from './components/MethodPanel.jsx';
-import { methods } from './data/methods.js';
+import { useEffect, useState } from 'react';
+import MnistIntro from './components/MnistIntro.jsx';
+
+const chapters = [
+  { id: 'intuition', title: '생성 모델의 직관', subtitle: '흩어진 점에서, 의미 있는 구조로', intro: '생성 모델은 간단한 노이즈 분포에서 출발해 데이터 분포를 따르는 새로운 표본을 만듭니다. 두 접근의 공통 목표는 같지만, 이동을 정의하고 배우는 방식이 다릅니다.', diffusion: ['노이즈를 제거하는 법을 배웁니다.', '데이터에 점차 노이즈를 더하는 과정을 정의하고, 그 과정을 거슬러 올라가는 동역학을 학습합니다.', '데이터 → 노이즈 → 역방향 생성'], flow: ['데이터로 향하는 속도를 배웁니다.', '노이즈와 데이터를 연결하는 경로를 정하고, 그 경로를 따라 이동하는 속도장을 학습합니다.', '노이즈 → 속도장을 따라 이동 → 데이터'] },
+  { id: 'distribution', title: '분포는 어떻게 변할까?', subtitle: '입자 하나의 경로와 전체 분포', intro: '한 점의 움직임과 수많은 점이 이루는 분포를 함께 생각해 봅니다. 아래 그림은 공통 Gaussian에서 두 모드로 이동하는 개념도입니다. 시간은 생성 방향으로 0에서 1까지 진행합니다.', diffusion: ['확률적인 경로, 분포의 변화', 'Reverse SDE의 개별 궤적에는 무작위성이 있습니다. 같은 초기 위치에서도 서로 다른 경로를 지날 수 있습니다.', 'dx = [f − g²∇ log pₜ] dt + g dW̄'], flow: ['속도장이 정하는 경로', 'Flow Matching ODE는 초기 위치와 속도장이 주어지면 결정적인 궤적을 만듭니다. 학습한 주변 속도장이 입자 집단의 분포를 운반합니다.', 'dx / dt = vθ(x, t)'] },
+  { id: 'objective', title: '무엇을 학습할까?', subtitle: 'Score와 velocity라는 두 가지 예측', intro: '모델은 시간과 현재 위치를 입력받습니다. 학습 목표는 선택한 파라미터화와 경로에 따라 달라집니다.', diffusion: ['Score 또는 추가된 노이즈', 'Score는 현재 분포의 로그 밀도가 가장 빠르게 증가하는 방향입니다. 노이즈 예측 등과의 변환 관계는 사용하는 노이즈 스케줄에 따라 정해집니다.', 'sθ(xₜ, t) ≈ ∇ₓ log pₜ(xₜ)'], flow: ['조건부 경로의 속도', '샘플링한 노이즈와 데이터 쌍으로 조건부 경로를 만들고 그 속도를 회귀합니다. 예를 들어 선형 경로에서는 목표 속도가 데이터와 노이즈의 차이입니다.', 'xₜ = (1−t)z + ty;  uₜ = y−z'] },
+  { id: 'generation', title: '어떻게 생성할까?', subtitle: '배운 함수를 실제 이동으로', intro: '학습이 끝나면 Gaussian에서 초기 입자를 뽑고 동역학을 수치적으로 적분합니다. Diffusion도 결정적인 ODE로 생성할 수 있다는 점에 주목하세요.', diffusion: ['Reverse SDE와 Probability Flow ODE', '같은 forward SDE에 대응하는 Probability Flow ODE는 정확한 score와 정칙성 조건 아래 Reverse SDE와 같은 시각별 주변 분포를 갖습니다. 개별 입자 궤적까지 같다는 뜻은 아닙니다.', 'PF ODE: dx / dt = f − ½g²∇ log pₜ'], flow: ['Flow Matching ODE', '학습한 속도장을 따라 초기 노이즈를 적분합니다. Diffusion의 Probability Flow ODE와 같은 분포 경로를 구성할 수 있지만, 임의의 Flow Matching 설정에서 자동으로 같아지는 것은 아닙니다.', 'x₀ ∼ N(0, I);  dx / dt = vθ(x, t)'] },
+  { id: 'sampling', title: '샘플링과 비교', subtitle: '같은 조건에서 무엇을 관찰할까?', intro: '분포 경로, 초기 입자, 적분 조건을 맞추면 경로와 분포의 차이를 더 명확하게 해석할 수 있습니다.', diffusion: ['무작위성과 적분 오차', 'SDE는 noise seed에 따라 궤적이 달라집니다. Probability Flow ODE는 결정적이며, 두 방식 모두 학습과 수치적분 오차의 영향을 받습니다.', '관찰: 궤적 · histogram · seed 변화'], flow: ['속도장과 적분 오차', '동일한 초기 입자는 동일한 ODE 궤적을 따릅니다. 더 적은 step으로 충분한지는 경로, 학습 품질, solver와 허용 오차에 따라 달라집니다.', '관찰: 속도장 · histogram · step 변화'] },
+];
+
+function Explanation({ kind, chapter }) {
+  const content = chapter[kind];
+  return <article className={`explanation ${kind}`}><span className="method-label">{kind === 'diffusion' ? 'DIFFUSION' : 'FLOW MATCHING'}</span><h3>{content[0]}</h3><p>{content[1]}</p><div className="equation">{content[2]}</div></article>;
+}
+
+function Distribution({ time, setTime }) {
+  return <div className="visual"><div className="visual-heading"><strong>노이즈에서 두 개의 모드로</strong><span>개념 시각화 · 학습 결과 아님</span></div><svg viewBox="0 0 680 180" role="img" aria-label={`생성 진행률 ${Math.round(time * 100)}퍼센트의 입자 분포 개념도`}><line x1="25" y1="150" x2="655" y2="150" stroke="#d9dedb" />{Array.from({ length: 100 }, (_, i) => { const z = Math.sin(i * 127.1) * 70 + Math.cos(i * 23.7) * 40; const target = (z < 0 ? -160 : 160) + z * .25; return <circle key={i} cx={340 + z * (1-time) + target * time} cy={45 + ((i * 37) % 92)} r="3.5" fill={z < 0 ? '#477c72' : '#9b7853'} opacity=".65" />; })}<text x="28" y="173">位置 / position</text></svg><label className="timeline">생성 시간 <input type="range" min="0" max="1" step="0.01" value={time} onChange={e => setTime(Number(e.target.value))} /><output>t = {time.toFixed(2)}</output></label><p className="small">공통 분포 변화를 위한 보간 그림입니다. SDE·ODE의 실제 궤적을 계산하지 않습니다.</p></div>;
+}
 
 export default function App() {
-  return (
-    <>
-  <a className="skip" href="#main">본문으로 이동</a>
-  <header className="site-header wrap">
-    <a className="brand" href="./">Diffusion <span>&</span> Flow</a>
-    <nav aria-label="주요 메뉴"><a href="#comparison">비교 구성</a><a href="#approach">프로젝트 개요</a></nav>
-  </header>
-  <main id="main" className="wrap">
-    <section className="hero" aria-labelledby="title">
-      <p className="eyebrow">INTERACTIVE VISUALIZATION · DIFFUSION MODELS</p>
-      <h1 id="title">같은 분포,<br />서로 다른 경로.</h1>
-      <p className="lead">노이즈에서 데이터로. 확률적인 이동과 결정적인 흐름은 어떻게 같은 분포를 만들까요?</p>
-      <p className="intro">Reverse SDE, Probability Flow ODE, Flow Matching을 통해 입자의 이동과 분포의 변화를 함께 살펴봅니다.</p>
-      <a className="button" href="#comparison">비교 구성 살펴보기</a>
-    </section>
-    <section id="comparison" className="comparison" aria-labelledby="comparison-title">
-      <div className="section-top"><div><p className="eyebrow">THREE VIEWS OF GENERATION</p><h2 id="comparison-title">하나의 분포 운반을 보는 세 관점</h2></div><span className="status">시뮬레이션 구현 예정</span></div>
-      <p className="section-description">대응하는 분포 경로를 고정하고, 같은 Gaussian 초기 입자에서 시작하는 세 생성 방식을 비교할 예정입니다.</p>
-      <div className="panels">
-        {methods.map((method) => <MethodPanel key={method.id} method={method} />)}
-      </div>
-      <p className="note">분포와 속도장의 일치는 정확한 함수와 연속시간 동역학에 대한 이론적 관계입니다. 실제 학습 및 수치적분 결과에는 오차가 존재합니다.</p>
-    </section>
-    <section id="approach" className="approach" aria-labelledby="approach-title">
-      <div><p className="eyebrow">PROJECT OUTLINE</p><h2 id="approach-title">경로와 분포를<br />같은 화면에서.</h2></div>
-      <div className="outline">
-        <article><h3>무엇을 비교하나요?</h3><p>일부 입자의 시간–위치 궤적, 전체 입자의 histogram, 두 ODE의 속도장을 비교합니다. Gaussian prior는 고정하고 목표 Gaussian mixture의 모드 간격과 혼합 비중을 바꿉니다.</p></article>
-        <article><h3>무엇을 조절하나요?</h3><p>목표 분포 프리셋, SDE 무작위성, 적분 step 수, 입자 수와 SDE noise seed를 조절하는 기능을 구현할 예정입니다.</p></article>
-        <article><h3>현재 진행 상태</h3><p>배포용 기본 화면입니다. 모델 학습, 수치적분 및 인터랙티브 시각화는 아직 구현되지 않았습니다.</p></article>
-      </div>
-    </section>
-  </main>
-  <footer className="wrap"><span>Diffusion & Flow</span><span>Mathematical Principles of Diffusion Models · Course Project</span></footer>
-    </>
-  );
+  const [mode, setMode] = useState('compare');
+  const [active, setActive] = useState('diffusion-intro');
+  const [time, setTime] = useState(.5);
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => { const visible = entries.filter(e => e.isIntersecting).sort((a,b) => a.boundingClientRect.top-b.boundingClientRect.top); if (visible[0]) setActive(visible[0].target.id); }, { rootMargin: '-15% 0px -55% 0px', threshold: 0 });
+    document.querySelectorAll('[data-chapter]').forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  return <><a className="skip" href="#main">본문으로 이동</a><header className="site-header"><a className="brand" href="#">Diffusion <span>&</span> Flow</a><span className="header-note">AN INTERACTIVE FIELD GUIDE</span><a href="https://github.com/p4r4dox82/diffusion-and-flow">GitHub ↗</a></header><div className="layout"><aside className="sidebar"><nav aria-label="Contents"><p className="eyebrow">CONTENTS</p><a href="#diffusion-intro" aria-current={active === 'diffusion-intro' ? 'location' : undefined} onClick={() => setActive('diffusion-intro')}><span>00</span>Diffusion 소개 · MNIST</a>{chapters.map((c,i) => <a key={c.id} href={`#${c.id}`} aria-current={active === c.id ? 'location' : undefined} onClick={() => setActive(c.id)}><span>0{i+1}</span>{c.title}</a>)}</nav><p className="sidebar-note">같은 목표, 서로 다른 관점.<br />직관부터 샘플링까지 차례로.</p></aside><main id="main"><section className="hero"><p className="eyebrow">DIFFUSION MODELS, STEP BY STEP</p><h1>같은 분포,<br />서로 다른 경로.</h1><p className="lead">노이즈가 데이터가 되기까지.<br />Diffusion과 Flow를 한 단계씩 함께 이해합니다.</p><p className="muted">설명을 따라 읽고, 관점을 바꾸고, 두 방식을 나란히 비교해 보세요.</p><a className="start" href="#diffusion-intro">첫 번째 이야기부터 시작하기 ↓</a></section><MnistIntro /><div className="view-toolbar"><span>비교할 관점</span><div className="segmented" role="group" aria-label="설명 보기 방식">{[['diffusion','Diffusion'],['flow','Flow'],['compare','나란히 보기']].map(([id,label]) => <button key={id} aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>)}</div></div>{chapters.map((chapter,i) => <section key={chapter.id} id={chapter.id} data-chapter className="chapter"><p className="eyebrow">CHAPTER 0{i+1} <span>/ {chapter.title}</span></p><h2>{chapter.subtitle}</h2><p className="chapter-intro">{chapter.intro}</p>{chapter.id === 'distribution' && <Distribution time={time} setTime={setTime} />}<div className={`explanations ${mode === 'compare' ? 'paired' : ''}`}>{mode !== 'flow' && <Explanation chapter={chapter} kind="diffusion" />}{mode !== 'diffusion' && <Explanation chapter={chapter} kind="flow" />}</div>{i < chapters.length-1 && <a className="next" href={`#${chapters[i+1].id}`}>다음 · {chapters[i+1].title} →</a>}</section>)}<footer>Diffusion & Flow <span>Mathematical Principles of Diffusion Models · Course Project</span></footer></main></div></>;
 }
