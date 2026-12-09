@@ -1,0 +1,138 @@
+{
+  "settings": {
+    "preset": "conditional separated",
+    "mixture": {
+      "means": [
+        -3.0,
+        3.0
+      ],
+      "stds": [
+        0.5,
+        0.5
+      ],
+      "weights": [
+        0.5,
+        0.5
+      ]
+    },
+    "condition": [
+      -3.0,
+      3.0,
+      0.25,
+      0.25,
+      0.5
+    ],
+    "condition_variances": [
+      0.25,
+      0.25
+    ],
+    "condition_weight_1": 0.5,
+    "checkpoints": [
+      "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/conditional-baseline/vp/model.pt",
+      "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/conditional-baseline/ve/model.pt",
+      "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/conditional-baseline/linear/model.pt",
+      "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/conditional-baseline/cosine/model.pt"
+    ],
+    "within_training_domain": true,
+    "training_domains": {
+      "vp": {
+        "mean_min": -4.0,
+        "mean_max": 4.0,
+        "variance_min": 0.09,
+        "variance_max": 1.44,
+        "weight_min": 0.1,
+        "weight_max": 0.9
+      },
+      "ve": {
+        "mean_min": -4.0,
+        "mean_max": 4.0,
+        "variance_min": 0.09,
+        "variance_max": 1.44,
+        "weight_min": 0.1,
+        "weight_max": 0.9
+      },
+      "linear": {
+        "mean_min": -4.0,
+        "mean_max": 4.0,
+        "variance_min": 0.09,
+        "variance_max": 1.44,
+        "weight_min": 0.1,
+        "weight_max": 0.9
+      },
+      "cosine": {
+        "mean_min": -4.0,
+        "mean_max": 4.0,
+        "variance_min": 0.09,
+        "variance_max": 1.44,
+        "weight_min": 0.1,
+        "weight_max": 0.9
+      }
+    },
+    "training_steps": {
+      "vp": 20000,
+      "ve": 20000,
+      "linear": 20000,
+      "cosine": 20000
+    },
+    "particles": 4096,
+    "steps": 1000,
+    "traces": 32,
+    "bins": 80,
+    "seed": 31415,
+    "noise_seed": 27182,
+    "time_epsilon": 0.001,
+    "prior_stds": [
+      1.0,
+      1.0,
+      19.999997499999843,
+      19.999997499999843,
+      1.0,
+      1.0
+    ],
+    "ode_solver": "heun",
+    "sde_solver": "euler_maruyama",
+    "device": "cpu",
+    "threads": 1,
+    "ve_zoom_start": 0.2
+  },
+  "metrics": {
+    "VP Conditional Reverse SDE": {
+      "target_w1": 0.07825350016355515,
+      "mean": -0.1322549730539322,
+      "std": 3.07334566116333
+    },
+    "VP Conditional PF ODE": {
+      "target_w1": 0.23396824300289154,
+      "mean": 0.09928558766841888,
+      "std": 2.992035150527954
+    },
+    "VE Conditional Reverse SDE": {
+      "target_w1": 0.13515985012054443,
+      "mean": -0.24144212901592255,
+      "std": 2.9928643703460693
+    },
+    "VE Conditional PF ODE": {
+      "target_w1": 0.12145122140645981,
+      "mean": -0.15194863080978394,
+      "std": 2.9354002475738525
+    },
+    "Flow Matching Conditional (Linear) ODE": {
+      "target_w1": 0.05612238869071007,
+      "mean": -0.16033725440502167,
+      "std": 3.036424398422241
+    },
+    "Flow Matching Conditional (Cosine/Sine) ODE": {
+      "target_w1": 0.0665445625782013,
+      "mean": -0.13862958550453186,
+      "std": 3.0282182693481445
+    }
+  },
+  "target_sample_baseline_w1": 0.12133634090423584,
+  "notes": [
+    "A fixed condition is supplied to the same model throughout each trajectory.",
+    "Variances are CLI inputs; target sampling uses their square roots.",
+    "New combinations within the domain are not guaranteed exact.",
+    "VP/VE terminal prior and endpoint truncation approximations remain.",
+    "Conditional Reflow is not part of this run."
+  ]
+}

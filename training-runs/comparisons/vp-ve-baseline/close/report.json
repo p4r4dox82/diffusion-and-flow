@@ -1,0 +1,91 @@
+{
+  "settings": {
+    "preset": "close",
+    "checkpoints": [
+      "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/vp-ve-baseline/close/vp/score.pt",
+      "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/vp-ve-baseline/close/ve/score.pt"
+    ],
+    "diffusions": [
+      {
+        "kind": "vp",
+        "beta_min": 0.1,
+        "beta_max": 20.0,
+        "sigma_min": 0.01,
+        "sigma_max": 20.0
+      },
+      {
+        "kind": "ve",
+        "beta_min": 0.1,
+        "beta_max": 20.0,
+        "sigma_min": 0.01,
+        "sigma_max": 20.0
+      }
+    ],
+    "training_steps": [
+      5000,
+      5000
+    ],
+    "prior_stds": [
+      1.0,
+      1.0,
+      19.999997499999843,
+      19.999997499999843
+    ],
+    "mixture": {
+      "means": [
+        -1.0,
+        1.0
+      ],
+      "stds": [
+        0.5,
+        0.5
+      ],
+      "weights": [
+        0.5,
+        0.5
+      ]
+    },
+    "particles": 4096,
+    "steps": 1000,
+    "bins": 80,
+    "traces": 32,
+    "seed": 31415,
+    "noise_seed": 27182,
+    "time_epsilon": 0.001,
+    "grid": "uniform generation time",
+    "ode_solver": "heun",
+    "sde_solver": "euler_maruyama",
+    "device": "cpu",
+    "threads": 1
+  },
+  "metrics": {
+    "VP Reverse SDE": {
+      "target_w1": 0.05375823751091957,
+      "mean": -0.004592803306877613,
+      "std": 1.0916939973831177
+    },
+    "VP PF ODE": {
+      "target_w1": 0.11706947535276413,
+      "mean": 0.041615117341279984,
+      "std": 1.0717129707336426
+    },
+    "VE Reverse SDE": {
+      "target_w1": 0.040273405611515045,
+      "mean": -0.0003451202064752579,
+      "std": 1.1190905570983887
+    },
+    "VE PF ODE": {
+      "target_w1": 0.051972948014736176,
+      "mean": -0.06956315040588379,
+      "std": 1.1075174808502197
+    }
+  },
+  "target_sample_baseline_w1": 0.041210025548934937,
+  "notes": [
+    "Same score and initial particles within each SDE/ODE pair.",
+    "VP and VE share standardized Gaussian draws, not physical initial scale.",
+    "Different noising schedules need not share intermediate distributions.",
+    "Finite terminal prior and positive final tau introduce approximation.",
+    "Learned score and finite steps need not give exactly matching marginals."
+  ]
+}

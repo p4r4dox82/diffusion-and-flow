@@ -1,0 +1,35 @@
+{
+  "preset": "close",
+  "mixture": {
+    "means": [
+      -1.0,
+      1.0
+    ],
+    "stds": [
+      0.5,
+      0.5
+    ],
+    "weights": [
+      0.5,
+      0.5
+    ]
+  },
+  "architecture": {
+    "width": 64,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "schedule": "linear_noise_to_data",
+  "seed": 2026,
+  "steps": 5000,
+  "batch_size": 512,
+  "lr": 0.001,
+  "time_epsilon": 0.001,
+  "validation_size": 8192,
+  "device": "mps",
+  "torch_version": "2.10.0",
+  "threads": 1,
+  "score_parameterization": "noise",
+  "score_loss": "E[(epsilon_theta(x_t,t)-epsilon)^2]",
+  "velocity_loss": "E[(v_phi(x_t,t)-(y-epsilon))^2]"
+}

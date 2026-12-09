@@ -1,0 +1,19 @@
+{
+  "checkpoint": "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/mnist-quality/latest.pt",
+  "epoch": 40,
+  "particles": 128,
+  "seed": 42,
+  "steps": 200,
+  "frames": 51,
+  "pca_2d_explained_variance": 0.16922032833099365,
+  "pca_32d_explained_variance": 0.738873302936554,
+  "semantic_mapping": "fixed 32D PCA -> 15 nearest real labeled test images -> class vote proportions -> 10 circular anchors",
+  "color": "final 15-NN pseudo-label; not ground truth",
+  "notes": [
+    "No model retraining. EMA weights used if available.",
+    "Height is time, not a third image feature.",
+    "Semantic positions use real test labels and are only a display; 0-9 clusters are not learned latent dynamics.",
+    "PCA is linear and fixed across time; digit distributions overlap.",
+    "Paths are stochastic DDPM sample paths, not FM or probability-flow ODE."
+  ]
+}

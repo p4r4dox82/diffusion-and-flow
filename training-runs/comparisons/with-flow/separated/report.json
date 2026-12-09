@@ -1,0 +1,107 @@
+{
+  "settings": {
+    "preset": "separated",
+    "checkpoints": [
+      "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/vp-ve-baseline/separated/vp/score.pt",
+      "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/vp-ve-baseline/separated/ve/score.pt"
+    ],
+    "diffusions": [
+      {
+        "kind": "vp",
+        "beta_min": 0.1,
+        "beta_max": 20.0,
+        "sigma_min": 0.01,
+        "sigma_max": 20.0
+      },
+      {
+        "kind": "ve",
+        "beta_min": 0.1,
+        "beta_max": 20.0,
+        "sigma_min": 0.01,
+        "sigma_max": 20.0
+      }
+    ],
+    "training_steps": [
+      5000,
+      5000
+    ],
+    "prior_stds": [
+      1.0,
+      1.0,
+      19.999997499999843,
+      19.999997499999843,
+      1.0
+    ],
+    "mixture": {
+      "means": [
+        -3.0,
+        3.0
+      ],
+      "stds": [
+        0.5,
+        0.5
+      ],
+      "weights": [
+        0.5,
+        0.5
+      ]
+    },
+    "particles": 4096,
+    "steps": 1000,
+    "bins": 80,
+    "traces": 32,
+    "seed": 31415,
+    "noise_seed": 27182,
+    "time_epsilon": 0.001,
+    "grid": "uniform generation time",
+    "ode_solver": "heun",
+    "sde_solver": "euler_maruyama",
+    "device": "cpu",
+    "threads": 1,
+    "ve_zoom_start": 0.2,
+    "early_snapshot_times": [
+      0.0,
+      0.04995000000000001,
+      0.09990000000000002,
+      0.19980000000000003
+    ],
+    "flow_checkpoint": "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/flow-baseline/separated/velocity.pt",
+    "flow_schedule": "trigonometric_noise_to_data",
+    "flow_training_steps": 5000
+  },
+  "metrics": {
+    "VP Reverse SDE": {
+      "target_w1": 0.21828676760196686,
+      "mean": 0.0968547910451889,
+      "std": 2.9993114471435547
+    },
+    "VP PF ODE": {
+      "target_w1": 0.37880754470825195,
+      "mean": 0.2718407213687897,
+      "std": 3.0041630268096924
+    },
+    "VE Reverse SDE": {
+      "target_w1": 0.09096074104309082,
+      "mean": -0.07788922637701035,
+      "std": 2.986475706100464
+    },
+    "VE PF ODE": {
+      "target_w1": 0.10353423655033112,
+      "mean": -0.15445475280284882,
+      "std": 2.942997694015503
+    },
+    "Flow Matching ODE": {
+      "target_w1": 0.06216060742735863,
+      "mean": -0.07596541941165924,
+      "std": 3.01674747467041
+    }
+  },
+  "target_sample_baseline_w1": 0.12133634090423584,
+  "notes": [
+    "Same score and initial particles within each SDE/ODE pair.",
+    "VP and VE share standardized Gaussian draws, not physical initial scale.",
+    "VP/VE and independent FM paths need not share intermediate distributions or velocities.",
+    "Finite terminal prior and positive final tau introduce approximation.",
+    "Learned score and finite steps need not give exactly matching marginals."
+  ]
+}

@@ -58,3 +58,23 @@ python training/train_mnist.py --epochs 40 --width 32 --batch-size 256 \
 `--ema-decay`는 새 학습의 EMA 계수입니다. 재개 시 저장된 값을 복원합니다. 기존 EMA 없는 checkpoint는 현재 모델을 EMA 초기값으로 사용합니다. `--preview-every N`은 N epoch마다 `--output`에 64개 미리보기를 저장합니다. 미리보기 seed는 학습 RNG를 사용하며 최종 export는 명시한 sampling seed로 다시 생성합니다. `--preview-every 0`으로 끌 수 있습니다.
 
 `reference.png`는 실제 MNIST test의 처음 64장으로, 생성 결과와 구별하여 비교 표시합니다. 최종 생성 표본은 seed 42의 64개 전체이며 결과가 좋은 표본만 골라내지 않습니다.
+
+
+## Interactive 3D trajectory viewer
+
+Generate 1,280 independent DDPM samples from the frozen checkpoint (no retraining):
+
+```bash
+python -m training.visualize_mnist_flow --particles 1280 --batch-size 128 \
+  --output training-runs/mnist-flow-3d-1280
+```
+
+Open the saved trajectories on macOS:
+
+```bash
+python -m training.view_mnist_flow --backend MacOSX
+python -m training.view_mnist_flow --projection pca --backend MacOSX
+python -m training.view_mnist_flow --digits 3 8 --backend MacOSX
+```
+
+The viewer prefers `mnist-flow-3d-1280/trajectories.npz` when available and otherwise falls back to the original 128-particle file. Override with `--input PATH`. All saved particles are displayed by default; `--traces 256` optionally limits the number for responsiveness. The 0–9 checkboxes filter trajectories by their final 15-nearest-neighbor estimated digit. Multiple digits can be selected; All/None buttons select or clear all digits. The time slider and mouse rotation remain available. Labels are estimates from real labeled MNIST references, not ground truth for generated images. Semantic coordinates are a label-based display, not learned latent dynamics.

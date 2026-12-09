@@ -1,0 +1,45 @@
+{
+  "preset": "separated",
+  "mixture": {
+    "means": [
+      -3.0,
+      3.0
+    ],
+    "stds": [
+      0.5,
+      0.5
+    ],
+    "weights": [
+      0.5,
+      0.5
+    ]
+  },
+  "architecture": {
+    "width": 64,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "schedule": "linear_noise_to_data",
+  "path": "linear",
+  "coupling": "teacher_flow",
+  "reflow_round": 1,
+  "teacher_checkpoint": "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/flow-linear-baseline/separated/velocity.pt",
+  "teacher_sha256": "f8c69447c46ba20f3798975c87bddeed118e3e6c9d2b81040c4830d7fc1b13c7",
+  "teacher_schedule": "linear_noise_to_data",
+  "teacher_training_steps": 5000,
+  "teacher_steps": 512,
+  "teacher_solver": "heun",
+  "init": "teacher",
+  "train_pairs": 16384,
+  "validation_pairs": 4096,
+  "validation_size": 8192,
+  "seed": 2026,
+  "steps": 5000,
+  "lr": 0.001,
+  "batch_size": 512,
+  "device": "cpu",
+  "threads": 1,
+  "time_direction": "t: noise 0 -> teacher endpoint 1",
+  "torch_version": "2.10.0",
+  "loss": "E[|v((1-t)z+t*teacher(z),t)-(teacher(z)-z)|^2]"
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "linear",
+  "condition_names": [
+    "mean_1",
+    "mean_2",
+    "variance_1",
+    "variance_2",
+    "weight_1"
+  ],
+  "condition_domain": {
+    "mean_min": -4.0,
+    "mean_max": 4.0,
+    "variance_min": 0.09,
+    "variance_max": 1.44,
+    "weight_min": 0.1,
+    "weight_max": 0.9
+  },
+  "condition_sampling": "means uniform then sorted with components; variance log-uniform; weight uniform",
+  "architecture": {
+    "width": 96,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "diffusion": null,
+  "seed": 2026,
+  "steps": 20000,
+  "batch_size": 512,
+  "lr": 0.001,
+  "validation_size": 8192,
+  "time_epsilon": 0.0,
+  "device": "mps",
+  "threads": 1,
+  "torch_version": "2.10.0",
+  "condition_parameterization": "variance (not std), canonical component order",
+  "loss": "conditional velocity MSE"
+}

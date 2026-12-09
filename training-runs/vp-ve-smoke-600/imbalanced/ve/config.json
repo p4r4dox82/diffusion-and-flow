@@ -1,0 +1,42 @@
+{
+  "preset": "imbalanced",
+  "mixture": {
+    "means": [
+      -3.0,
+      3.0
+    ],
+    "stds": [
+      0.5,
+      0.5
+    ],
+    "weights": [
+      0.8,
+      0.2
+    ]
+  },
+  "diffusion": {
+    "kind": "ve",
+    "beta_min": 0.1,
+    "beta_max": 20.0,
+    "sigma_min": 0.01,
+    "sigma_max": 20.0
+  },
+  "architecture": {
+    "width": 64,
+    "depth": 3,
+    "time_frequencies": 4
+  },
+  "seed": 2026,
+  "steps": 600,
+  "batch_size": 256,
+  "validation_size": 4096,
+  "lr": 0.001,
+  "time_epsilon": 0.001,
+  "threads": 1,
+  "device": "cpu",
+  "torch_version": "2.10.0",
+  "score_parameterization": "noise",
+  "time_direction": "tau: data 0 -> noise 1",
+  "input_preconditioning": "x/sqrt(alpha(tau)^2+sigma(tau)^2)",
+  "loss": "E[(epsilon_theta(x_tau,tau)-epsilon)^2]"
+}

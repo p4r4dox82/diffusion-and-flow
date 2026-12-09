@@ -1,0 +1,145 @@
+{
+  "preset": "close",
+  "mixture": {
+    "means": [
+      -1.0,
+      1.0
+    ],
+    "stds": [
+      0.5,
+      0.5
+    ],
+    "weights": [
+      0.5,
+      0.5
+    ]
+  },
+  "seed": 31415,
+  "particles": 4096,
+  "reference_steps": 512,
+  "reference_solver": "heun",
+  "reference_nfe": 1024,
+  "teacher": "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/flow-linear-baseline/close/velocity.pt",
+  "reflow": "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/reflow-baseline/close/velocity.pt",
+  "teacher_pair_generation_steps": 512,
+  "reflow_round": 1,
+  "dense": [
+    {
+      "model": "Teacher FM",
+      "target_w1": 0.030406564474105835,
+      "chord_mse": 0.04716323552877342,
+      "velocity_deviation": 0.47696210947475737
+    },
+    {
+      "model": "Reflow student",
+      "target_w1": 0.030735265463590622,
+      "chord_mse": 3.497773184469164e-07,
+      "velocity_deviation": 9.293430944148189e-06
+    }
+  ],
+  "few_step": [
+    {
+      "model": "Teacher FM",
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 0.927706778049469,
+      "mae_to_own_dense": 0.9281467199325562,
+      "mae_to_teacher_dense": 0.9281467199325562
+    },
+    {
+      "model": "Teacher FM",
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 0.42393580079078674,
+      "mae_to_own_dense": 0.4239450693130493,
+      "mae_to_teacher_dense": 0.4239450693130493
+    },
+    {
+      "model": "Teacher FM",
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 0.20164526998996735,
+      "mae_to_own_dense": 0.20070882141590118,
+      "mae_to_teacher_dense": 0.20070882141590118
+    },
+    {
+      "model": "Teacher FM",
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 0.09868363291025162,
+      "mae_to_own_dense": 0.09813392162322998,
+      "mae_to_teacher_dense": 0.09813392162322998
+    },
+    {
+      "model": "Teacher FM",
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 0.060258135199546814,
+      "mae_to_own_dense": 0.05612390115857124,
+      "mae_to_teacher_dense": 0.05612390115857124
+    },
+    {
+      "model": "Teacher FM",
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.04101467877626419,
+      "mae_to_own_dense": 0.02835088223218918,
+      "mae_to_teacher_dense": 0.02835088223218918
+    },
+    {
+      "model": "Reflow student",
+      "steps": 1,
+      "nfe": 1,
+      "target_w1": 0.03266767039895058,
+      "mae_to_own_dense": 0.008922066539525986,
+      "mae_to_teacher_dense": 0.008934744633734226
+    },
+    {
+      "model": "Reflow student",
+      "steps": 2,
+      "nfe": 2,
+      "target_w1": 0.031327903270721436,
+      "mae_to_own_dense": 0.004906563553959131,
+      "mae_to_teacher_dense": 0.004983812570571899
+    },
+    {
+      "model": "Reflow student",
+      "steps": 4,
+      "nfe": 4,
+      "target_w1": 0.030860619619488716,
+      "mae_to_own_dense": 0.002442349214106798,
+      "mae_to_teacher_dense": 0.002661260776221752
+    },
+    {
+      "model": "Reflow student",
+      "steps": 8,
+      "nfe": 8,
+      "target_w1": 0.030796878039836884,
+      "mae_to_own_dense": 0.0012573464773595333,
+      "mae_to_teacher_dense": 0.0017679545562714338
+    },
+    {
+      "model": "Reflow student",
+      "steps": 16,
+      "nfe": 16,
+      "target_w1": 0.03073122724890709,
+      "mae_to_own_dense": 0.0006024333415552974,
+      "mae_to_teacher_dense": 0.001411127275787294
+    },
+    {
+      "model": "Reflow student",
+      "steps": 32,
+      "nfe": 32,
+      "target_w1": 0.030730782076716423,
+      "mae_to_own_dense": 0.0002808348217513412,
+      "mae_to_teacher_dense": 0.001271406072191894
+    }
+  ],
+  "student_teacher_dense_paired_mae": 0.001196894678287208,
+  "notes": [
+    "Evaluation source particles are generated independently of the cached training pairs.",
+    "Dense numerical solutions are references, not exact ground truth.",
+    "Chord MSE measures time-parameterized straightness; 1D arc length alone is insufficient.",
+    "Reflow inherits teacher terminal distribution errors."
+  ]
+}

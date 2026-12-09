@@ -11,3 +11,9 @@ checkpoints/
 # Frontend build output
 dist/
 *.local
+
+# Large local particle trajectory archives
+trajectories*.npz
+trajectory*.npz
+trajectories*.npy
+trajectory*.npy

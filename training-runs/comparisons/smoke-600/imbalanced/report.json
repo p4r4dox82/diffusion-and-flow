@@ -1,0 +1,62 @@
+{
+  "settings": {
+    "checkpoint": "/Users/minjae/Works/3DLab/22_Lectures/02_Topics on System Software(Diffusion Models)/training-runs/smoke-600/imbalanced/models.pt",
+    "preset": "imbalanced",
+    "training_steps": 600,
+    "mixture": {
+      "means": [
+        -3.0,
+        3.0
+      ],
+      "stds": [
+        0.5,
+        0.5
+      ],
+      "weights": [
+        0.8,
+        0.2
+      ]
+    },
+    "particles": 2048,
+    "steps": 512,
+    "traces": 32,
+    "bins": 80,
+    "seed": 31415,
+    "noise_seed": 27182,
+    "eta": 1.0,
+    "ode_solver": "heun",
+    "sde_solver": "euler_maruyama",
+    "grid": "logit",
+    "time_start": 0.01,
+    "time_end": 0.99,
+    "initialization": "N(0,1) at positive time; approximate",
+    "threads": 1,
+    "device": "cpu"
+  },
+  "metrics": {
+    "reverse_sde": {
+      "target_w1": 0.11780208349227905,
+      "mean": -1.882323145866394,
+      "std": 2.4303431510925293
+    },
+    "probability_flow_ode": {
+      "target_w1": 0.2917552590370178,
+      "mean": -2.165292263031006,
+      "std": 2.2808024883270264
+    },
+    "flow_matching_ode": {
+      "target_w1": 0.1531156450510025,
+      "mean": -1.959417700767517,
+      "std": 2.2587718963623047
+    }
+  },
+  "target_sample_baseline_w1": 0.1500145047903061,
+  "ode_pair_w1": 0.23482108116149902,
+  "notes": [
+    "W1 compares empirical samples, not exact densities.",
+    "Finite learned models need not produce matching marginals.",
+    "eta=1 is reverse SDE; other eta values change both drift and diffusion.",
+    "Same initial points need not reach the same target points.",
+    "All plotted samples use common full-range axes; no particle clipping."
+  ]
+}
