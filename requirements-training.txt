@@ -1,0 +1,4 @@
+# Python 3.10+; use the appropriate PyTorch wheel for your accelerator.
+torch==2.10.0
+numpy==2.2.6
+matplotlib==3.10.8
