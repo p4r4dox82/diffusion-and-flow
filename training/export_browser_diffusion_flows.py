@@ -29,7 +29,7 @@ def main():
             x=alpha*mean+(alpha.square()*variance+sigma.square()).sqrt()*torch.tensor([[-2.],[-1.],[0.],[1.],[2.]])
             with torch.no_grad():expected=model(x,u,torch.tensor([condition])).flatten().tolist()
             validation.append(dict(kind=kind,x=x.flatten().tolist(),t=u.flatten().tolist(),condition=condition,expected=expected))
-    (root/'fm-paths.json').write_text(json.dumps(dict(default='vp',paths=[dict(id='vp',label='VP',file='fm-vp.json'),dict(id='ve',label='VE',file='fm-ve.json'),dict(id='interpolation',label='Linear / Cosine',file='fm.json')]),indent=2))
+    (root/'fm-paths.json').write_text(json.dumps(dict(default='vp',paths=[dict(id='vp',label='VP',file='fm-vp.json'),dict(id='ve',label='VE',file='fm-ve.json'),dict(id='linear',label='Linear',file='fm.json'),dict(id='cosine',label='Cos / Sin',file='fm.json')]),indent=2))
     (root/'diffusion-path-validation.json').write_text(json.dumps(validation,indent=2))
     print(f'Exported VP/VE FM and {len(validation)} PyTorch validation cases.')
 

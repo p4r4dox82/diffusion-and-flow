@@ -62,7 +62,7 @@ export function makeVelocityTable(model, time, grid=FLOW_GRID) {
   return {lo,hi,values};
 }
 
-const colors=['#477c60','#a47940','#4277ac','#9563a4'];
+const colors=['#477c60','#a47940','#4277ac','#9563a4','#bf526a'];
 export function simulateFlow(tables, models, seed, particles=PARTICLES, steps=STEPS) {
   const frames=steps+1, states=new Float32Array(models.length*frames*particles), times=Float64Array.from({length:frames},(_,i)=>flowTimeEnd(models)*i/steps);
   const rng=random(seed), z=Float64Array.from({length:particles},()=>normal(rng)), dt=flowTimeEnd(models)/steps;
@@ -79,5 +79,5 @@ export function simulateFlow(tables, models, seed, particles=PARTICLES, steps=ST
   }
   const sorted=Array.from(z,(_,i)=>i).sort((a,b)=>z[a]-z[b]);
   const traces=Array.from({length:64},(_,i)=>sorted[Math.round(i*(particles-1)/63)]);
-  return {states,times,particles,frames,traces,seed,condition:models[0].c,timeSymbol:models.some(m=>m.raw.pathFamily&&!m.raw.generationEnd)?'u':'s',timeLabel:models.some(m=>m.raw.pathFamily&&!m.raw.generationEnd)?'생성 시간 u = 1 − τ':'생성 시간 s · 노이즈 0 → 데이터 1',methods:models.map((m,i)=>({id:m.raw.id,label:m.raw.label,color:colors[i%colors.length],earlyZoom:m.raw.pathFamily==='ve'||(m.raw.priorStd??1)>2,priorStd:m.raw.priorStd??1,trainingSteps:m.raw.steps}))};
+  return {states,times,particles,frames,traces,seed,condition:models[0].c,timeSymbol:models.some(m=>m.raw.pathFamily&&!m.raw.generationEnd)?'u':'s',timeLabel:models.some(m=>m.raw.pathFamily&&!m.raw.generationEnd)?'생성 시간 u = 1 − τ':'생성 시간 s · 노이즈 0 → 데이터 1',methods:models.map((m,i)=>({id:m.raw.id,round:m.raw.round??0,label:m.raw.label,color:colors[i%colors.length],earlyZoom:m.raw.pathFamily==='ve'||(m.raw.priorStd??1)>2,priorStd:m.raw.priorStd??1,trainingSteps:m.raw.steps}))};
 }

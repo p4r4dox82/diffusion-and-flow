@@ -12,8 +12,13 @@
       "file": "fm-ve.json"
     },
     {
-      "id": "interpolation",
-      "label": "Linear / Cosine",
+      "id": "linear",
+      "label": "Linear",
+      "file": "fm.json"
+    },
+    {
+      "id": "cosine",
+      "label": "Cos / Sin",
       "file": "fm.json"
     }
   ]

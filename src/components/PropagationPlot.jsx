@@ -35,7 +35,14 @@ function draw(canvas,run,methods,frame,highlight,particle) {
     const methodColor=run.methods?.[m]?.color||colors[m%2];
     ctx.strokeStyle=methodColor;ctx.lineWidth=.8;ctx.globalAlpha=highlight?.2:methods.length>1?.3:.65;
     for(const j of run.traces)if(!highlight||j!==particle)trace(j,m);
-    if(highlight){ctx.globalAlpha=1;ctx.lineWidth=2.2;ctx.strokeStyle=methods.length>1?methodColor:'#243e32';trace(particle,m);}
+    if(highlight){
+      const first=run.states[m*run.frames*run.particles+particle];
+      const last=run.states[(m*run.frames+run.frames-1)*run.particles+particle];
+      // Full-run constant-speed reference; independent of the time slider.
+      ctx.globalAlpha=.3;ctx.lineWidth=1.2;ctx.strokeStyle=methods.length>1?methodColor:'#647b6e';ctx.setLineDash([5,5]);
+      ctx.beginPath();ctx.moveTo(mapX(0),mapY(first));ctx.lineTo(mapX(run.frames-1),mapY(last));ctx.stroke();ctx.setLineDash([]);
+      ctx.globalAlpha=1;ctx.lineWidth=2.2;ctx.strokeStyle=methods.length>1?methodColor:'#243e32';trace(particle,m);
+    }
   }
   ctx.globalAlpha=1;ctx.setLineDash([3,3]);ctx.strokeStyle='#9fae96';ctx.beginPath();ctx.moveTo(mapX(frame),top);ctx.lineTo(mapX(frame),bottom);ctx.stroke();ctx.setLineDash([]);
   if(highlight)for(const m of methods){ctx.fillStyle=run.methods?.[m]?.color||color;ctx.beginPath();ctx.arc(mapX(frame),mapY(samples(run,m,frame)[particle]),4,0,Math.PI*2);ctx.fill();}ctx.restore();
@@ -58,7 +65,7 @@ function PropagationPlot({run,method=0,methods,frame,highlight,particle,onSelect
   const selected=methods||[method],methodKey=selected.join(',');
   const ref=useRef(null),geometry=useRef(null);
   useEffect(()=>{let raf;const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{geometry.current=draw(ref.current,run,selected,frame,highlight,particle);});};const observer=new ResizeObserver(render);observer.observe(ref.current);render();return()=>{observer.disconnect();cancelAnimationFrame(raf);};},[run,methodKey,frame,highlight,particle]);
-  return <div className="score-plot-scroll"><canvas ref={ref} className={`score-plot ${highlight?'selectable':''}`} role="img" aria-label={`${methods?'Teacher와 Reflow 통합 비교':run.methods?.[method]?.label || `${method<2?'VP':'VE'} ${method%2?'PF ODE':'Reverse SDE'}`} 현재 시간 궤적과 histogram`}
+  return <div className="score-plot-scroll"><canvas ref={ref} className={`score-plot ${highlight?'selectable':''}`} role="img" title={highlight?'옅은 점선: 선택한 입자의 시작점과 최종 끝점을 잇는 일정 속도 기준 직선':undefined} aria-label={`${methods?'Teacher와 Reflow 통합 비교':run.methods?.[method]?.label || `${method<2?'VP':'VE'} ${method%2?'PF ODE':'Reverse SDE'}`} 현재 시간 궤적과 histogram`}
     onClick={e=>{if(!highlight||!geometry.current)return;const rect=e.currentTarget.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,g=geometry.current;if(x<g.left||x>g.right)return;const f=Math.min(frame,Math.max(g.start,Math.round((g.startTime+(x-g.left)/(g.right-g.left)*(run.times.at(-1)-g.startTime))/run.times.at(-1)*(run.frames-1))));let best=run.traces[0],distance=Infinity;for(const m of selected)for(const j of run.traces){const value=run.states[(m*run.frames+f)*run.particles+j],screenY=g.bottom-(value-g.low)/(g.high-g.low)*(g.bottom-g.top),d=Math.abs(y-screenY);if(d<distance){best=j;distance=d;}}onSelect(best);}}/></div>;
 }
 

@@ -4,22 +4,52 @@
     {
       "id": "linear",
       "label": "Linear",
-      "file": "reflow-path-linear.json"
+      "file": "reflow-path-linear.json",
+      "rounds": [
+        1,
+        3,
+        5,
+        10
+      ]
     },
     {
       "id": "cosine",
-      "label": "Cosine",
-      "file": "reflow-path-cosine.json"
+      "label": "Cos / Sin",
+      "file": "reflow-path-cosine.json",
+      "rounds": [
+        1,
+        3,
+        5,
+        10
+      ]
     },
     {
       "id": "vp",
       "label": "VP",
-      "file": "reflow-path-vp.json"
+      "file": "reflow-path-vp.json",
+      "rounds": [
+        1,
+        3,
+        5,
+        10
+      ]
     },
     {
       "id": "ve",
       "label": "VE",
-      "file": "reflow-path-ve.json"
+      "file": "reflow-path-ve.json",
+      "rounds": [
+        1,
+        3,
+        5,
+        10
+      ]
     }
+  ],
+  "rounds": [
+    1,
+    3,
+    5,
+    10
   ]
 }

@@ -40,8 +40,8 @@ export default function FlowDynamics() {
       <details className="theory-details"><summary>조건부 직선 경로를 쓰면 생성 궤적도 모두 직선일까요?</summary><p>각 (z,y) 쌍의 보간은 직선이지만, 학습되는 주변 속도장은 여러 조건부 속도를 평균한 것입니다. 그 장을 따라 적분한 개별 ODE 궤적은 휘어질 수 있습니다. 선형 조건부 경로를 골랐다고 한 번의 Euler step만으로 정확한 결과가 나오는 것은 아닙니다.</p><Formula name="continuity" /><p>이 연속방정식이 속도장과 전체 밀도 ρs의 변화를 연결합니다. 정확한 주변 속도장과 적절한 정칙성 아래에서는 정해 둔 중간 분포를 운반할 수 있습니다.</p></details>
       <details className="theory-details"><summary>PF ODE와 Flow Matching은 어떻게 연결되나요?</summary><p>PF ODE도 다음 속도장을 갖는 ODE입니다.</p><Formula name="pfVelocity" /><p>Score 접근은 이 속도를 score와 forward 계수로부터 구성하고, FM은 선택한 경로의 속도를 직접 회귀합니다. 같은 분포 경로와 일관된 시간 파라미터화를 사용하면 같은 속도장을 표현하도록 구성할 수 있습니다. 임의의 선형 FM과 VP diffusion이 자동으로 같은 중간 분포나 같은 속도장을 갖는 것은 아닙니다.</p><p>여기서 다룬 두 CFM 경로는 목표 속도를 바로 계산하므로 매 학습 업데이트에서 ODE를 적분할 필요가 없습니다. 학습 후 새로운 표본을 생성할 때는 ODE 적분이 필요합니다.</p></details>
     </Topic>
-    <Topic id="flow-matching-results" number="2" chapter="03" title="Flow Matching 결과: VP·VE별 Linear · Cos/Sin 비교">
-      <p>VP 또는 VE를 선택하면 그 안에서 Linear와 Cos/Sin 두 그래프를 함께 보여줍니다. 여기서는 해당 확산 경로로 학습한 FM 모델을 유지하고 시간 진행을 선형 또는 sin²(πs/2)로 바꿉니다. 위에서 설명한 노이즈·데이터 계수의 Linear/Cosine 보간과는 다른 비교입니다. 같은 목표 분포와 초기 입자로, 진행률에 따른 궤적과 histogram을 비교해 보세요.</p>
+    <Topic id="flow-matching-results" number="2" chapter="03" title="Flow Matching 결과: VP·VE·Linear·Cos/Sin 비교">
+      <p>VP 또는 VE를 선택하면 그 안에서 Linear와 Cos/Sin 두 그래프를 함께 보여줍니다. 별도의 Linear와 Cos/Sin 선택은 각각 선형·삼각함수 보간 경로로 독립 학습한 FM 결과입니다. 여기서는 해당 확산 경로로 학습한 FM 모델을 유지하고 시간 진행을 선형 또는 sin²(πs/2)로 바꿉니다. 위에서 설명한 노이즈·데이터 계수의 Linear/Cosine 보간과는 다른 비교입니다. 같은 목표 분포와 초기 입자로, 진행률에 따른 궤적과 histogram을 비교해 보세요.</p>
       <FlowPropagation />
     </Topic>
     <Topic id="reflow" number="3" chapter="03" title="Reflow: 학습된 흐름으로 짝을 다시 만들기">
@@ -72,19 +72,30 @@ export default function FlowDynamics() {
       <details className="theory-details"><summary>현재 1D 실험에는 특별한 점이 있나요?</summary>
         <p>있습니다. 고정한 목표 조건에서 1차원 ODE의 해가 유일하면 서로 다른 입자의 순서가 뒤집히지 않습니다. 따라서 정확한 teacher의 끝점 함수 T(z)는 단조 증가합니다. z와 T(z)를 잇는 보간 Fₜ도 t &lt; 1에서 일대일이므로, 같은 중간 위치에서 서로 다른 목표 속도가 충돌하지 않습니다.</p>
         <Formula name="reflowOneDimensional" label="순서를 보존하는 1D teacher에서는 정확한 Reflow 한 번으로 이미 직선 흐름을 얻을 수 있습니다." />
-        <p>즉, 현재의 1D 조건부 실험에서는 정확한 회귀·적분을 가정할 때 한 번이면 충분할 수 있습니다. 화면에서 1·2·3회가 계속 바뀌거나 오차가 남는 것은 고차원 이론상 여러 번이 반드시 필요해서가 아니라, 유한한 신경망 학습과 샘플·적분 근사의 영향을 보여줍니다. 이는 일반 차원에서 유한 회차 직선화를 보장하지 않는다는 설명과 모순되지 않습니다.</p>
+        <p>즉, 현재의 1D 조건부 실험에서는 정확한 회귀·적분을 가정할 때 한 번이면 충분할 수 있습니다. 화면에서 1·3·5·10회 결과가 계속 바뀌거나 오차가 남는 것은 고차원 이론상 여러 번이 반드시 필요해서가 아니라, 유한한 신경망 학습과 샘플·적분 근사의 영향을 보여줍니다. 이는 일반 차원에서 유한 회차 직선화를 보장하지 않는다는 설명과 모순되지 않습니다.</p>
       </details>
-      </details>
-      <details className="theory-details"><summary>화면의 RMSE와 이론의 Sₖ는 어떻게 연결되나요?</summary>
-      <p>화면은 선택한 입자 하나의 위치 궤적과 그 끝점을 잇는 일정 속도 직선 사이의 RMSE를 표시합니다. 위 Sₖ는 모든 입자의 속도 차이를 평균한 양이므로 서로 같은 지표는 아닙니다. 다만 위치 오차는 속도 잔차를 시간 적분한 것이므로, Cauchy–Schwarz 부등식으로 다음 느슨한 상계를 얻습니다.</p>
-      <Formula name="reflowPositionBound" label="전체 입자의 정규화하지 않은 위치 제곱오차는 Sₖ로 제어할 수 있지만, 입자별 RMSE의 단조 감소를 보장하지는 않습니다." />
-      <p className="theory-note">이론 비교는 <strong>Linear 시간 진행</strong>에서 읽어 주세요. Cos/Sin 시간 변환 q(s) = sin²(πs/2)을 적용하면, 원래 직선인 Zq도 s에 대해서는 속도가 바뀌어 기준 직선과의 RMSE가 생깁니다. 공간 경로를 휘게 만든 효과와 시간에 따른 속도 변화는 구별해야 합니다.</p>
       </details>
       <p className="small">근거: <a href="https://arxiv.org/abs/2209.03003">Liu, Gong &amp; Liu, Flow Straight and Fast, §3</a>. 위 식은 끝점 비용·조건부 분산·속도 에너지를 사용해 직선화 상계를 풀어 쓴 것입니다.</p>
       <details className="theory-details"><summary>Reflow를 하면 한 step 생성이 보장되나요?</summary><p>이동이 충분히 직선에 가깝고 속도도 거의 일정하면, 전체 변위를 한 번의 Euler step으로 근사하기 쉬워집니다.</p><Formula name="eulerOneStep" /><p>하지만 한 번의 Reflow로 모든 궤적이 완벽히 직선이 되거나 한 step 생성 품질이 보장되지는 않습니다. 유한한 학습·회귀 오차와 적분 오차가 남고 teacher의 오류도 물려받을 수 있습니다. Reflow와 별도의 one-step distillation도 구별해야 합니다.</p></details>
-      <p className="theory-note">Reflow의 도착점은 실제 데이터 y가 아니라 teacher가 생성한 ŷ입니다. 이상적인 조건에서 teacher의 끝점 주변 분포를 유지하는 것이 핵심이며, 같은 z가 student에서도 반드시 같은 개별 끝점으로 간다는 보장은 아닙니다. 실제 target 분포에 대한 정확도가 항상 개선되는 것도 아닙니다.</p>
+      <h4>이전 모델의 sampling 결과가 다음 학습의 정답이 됩니다</h4>
+      <p>목표 조건(weight·mean·variance)을 하나로 고정하고, 원래 teacher를 k = 0, Reflow k회 모델의 생성 함수를 Ψₖ라고 하겠습니다. 이 함수는 학습한 속도장을 적분해 시작 노이즈를 도착점으로 보냅니다. qₖ는 이 모델이 만드는 전체 생성 분포이며, #는 입력 분포를 함수로 이동시키는 pushforward를 뜻합니다.</p>
+      <Formula name="reflowGeneratedMarginal" label="학습한 teacher의 생성 분포 qₖ는 실제 목표 분포와 정확히 같지 않을 수 있습니다." />
+      <p>다음 Reflow에서는 실제 데이터 y를 새로 뽑는 대신, teacher에서 생성한 ŷₖ = Ψₖ(z)를 도착점으로 사용합니다. 두 끝점을 선형으로 연결하고, 그 변위를 정답 속도로 회귀합니다. 아래는 표본 평균으로 근사하기 전의 기대 손실입니다.</p>
+      <Formula name="reflowGeneratedLoss" label="다음 student의 정답 도착점은 실제 데이터가 아니라 이전 모델의 생성 표본입니다." />
+      <p><strong>이 단계를 정확하게 풀어도 보존되는 도착 분포는 p_data가 아니라 qₖ입니다.</strong> 정확한 조건부 평균 속도와 ODE 해의 존재·유일성 등 주변 분포 보존에 필요한 가정을 두면, 이상적인 student의 생성 분포는 다음과 같습니다. 별표는 해당 Reflow 단계를 오차 없이 수행한 경우를 나타냅니다.</p>
+      <Formula name="reflowInheritedMarginal" label="이상적인 Reflow도 teacher의 기존 분포 오차를 자동으로 교정하지는 않습니다." />
+      <p>따라서 핵심은 sampling 자체가 아니라 <strong>근사 모델에서 sampling한 결과를 다음 회차의 정답으로 재사용한다는 점</strong>입니다. 무한히 많은 teacher 표본을 사용하더라도 그 표본의 분포는 qₖ입니다. 유한한 pair 수에 따른 표본 근사, 신경망 회귀와 수치적분은 여기에 추가 오차를 만들 수 있습니다. 이 목적함수에는 원래 데이터 분포와의 차이를 직접 교정하는 항이 없습니다.</p>
+      <details className="theory-details"><summary>분포 오차의 계승과 누적을 부등식으로 보면</summary>
+        <p>유한한 1차 모멘트를 가정하고, W₁을 두 분포 사이의 Wasserstein-1 거리로 둡니다. eₖ는 실제 목표와의 오차, δₖ는 다음 student의 분포가 teacher의 분포에서 달라진 정도입니다. δₖ에는 유한한 표본·모델 학습·수치적분의 영향이 함께 반영됩니다. 삼각부등식과 역삼각부등식으로 다음 관계를 얻습니다.</p>
+        <Formula name="reflowErrorBudget" label="기존 오차에 회차별 분포 변화가 더해질 수 있다는 상계이며, 오차가 반드시 증가한다는 식은 아닙니다." />
+        <p>정확한 Reflow이면 δₖ = 0이므로 eₖ₊₁ = eₖ입니다. 실제 학습에서는 오차가 커질 수도, 우연히 작아질 수도 있습니다. 위 상계는 오차 누적의 가능성을 설명하지만, 회차마다 단조롭게 나빠지거나 반드시 개선된다는 보장은 주지 않습니다.</p>
+      </details>
+      <p className="small">강의 자료 lec04-flow-based, 슬라이드 82/83 「Caveat: in practice the coupling is model-generated」의 설명을 바탕으로 정리했습니다. W₁ 부등식은 그 분포 오차의 관계를 삼각부등식으로 풀어 쓴 것입니다.</p>
+      <p className="theory-note"><strong>아래에서는 궤적과 histogram을 함께 읽어 주세요.</strong> RMSE는 각 모델 자신의 시작점·끝점을 잇는 직선과의 차이이므로, 도착점이 잘못되어도 작아질 수 있습니다. 회차가 늘며 RMSE가 줄어도 histogram의 봉우리 위치·폭·비중이 목표 밀도와 달라진다면, 경로는 곧아졌지만 분포 오차는 커진 것입니다. Reflow 횟수 증가나 one-step 생성만으로 품질 개선이 보장되지는 않습니다.</p>
+      <h4>경로가 직선에 가까워져도 생성 오차는 남을 수 있습니다</h4>
+      <p>Reflow가 개선하려는 것은 <strong>이동 경로를 더 곧고 적분하기 쉽게 만드는 것</strong>입니다. 최종 분포가 실제 데이터에 얼마나 가까운지는 별도로 확인해야 합니다. 잘못된 도착점으로 향하는 경로도 직선일 수 있으므로, 직선성이 높다고 생성 정확도까지 높다는 뜻은 아닙니다.</p>
     </Topic>
-    <Topic id="reflow-results" number="4" chapter="03" title="Reflow 결과: VP·VE × Linear·Cos/Sin, 1·2·3회 비교"><p>먼저 VP 또는 VE를 선택하고, 다음으로 Linear 또는 Cos/Sin 시간 진행을 선택합니다. 총 네 조합에서 Teacher와 Reflow 1·2·3회를 비교할 수 있습니다. 각 회차는 직전 모델의 끝점 쌍을 잇는 선형 경로로 학습했습니다. 두 번째 선택은 같은 체크포인트의 시간 진행을 바꾸며, 별도의 Cos/Sin 보간 학습을 뜻하지 않습니다.</p><FlowPropagation variant="reflow" /></Topic>
+    <Topic id="reflow-results" number="4" chapter="03" title="Reflow 결과: 경로별 1·3·5·10회 비교"><p>Linear·Cos/Sin·VP·VE 중 teacher 경로를 고르고, 해당 teacher에서 순차 학습한 Reflow 1·3·5·10회를 비교합니다. 같은 목표 분포와 초기 입자를 유지하며 teacher의 학습 시간에 맞춰 적분합니다. 각 학생은 직전 모델이 만든 endpoint pair를 선형으로 연결해 학습했습니다.</p><FlowPropagation variant="reflow" /></Topic>
       <div className="dynamics-summary"><h4>학습과 생성을 한눈에 정리하면</h4><div className="comparison-table-scroll" tabIndex={0} role="region" aria-label="생성 방식별 학습 대상과 동역학 비교"><table><thead><tr><th scope="col">방식</th><th scope="col">학습 대상</th><th scope="col">생성 동역학</th></tr></thead><tbody><tr><th scope="row">Score → Reverse SDE</th><td>Score / 노이즈 예측</td><td>확률적 SDE</td></tr><tr><th scope="row">Score → PF ODE</th><td>같은 score 모델</td><td>결정적 ODE</td></tr><tr><th scope="row">Flow Matching</th><td>선택한 경로의 속도</td><td>결정적 ODE</td></tr><tr><th scope="row">Reflow</th><td>Teacher pair로 재학습한 속도</td><td>개선된 흐름의 ODE</td></tr></tbody></table></div></div>
     <div className="theory-references"><h4>수식의 출처와 더 읽을 거리</h4><p><a href="https://arxiv.org/abs/2210.02747">Lipman et al. (2023), Flow Matching for Generative Modeling</a> — 확률 경로와 조건부 벡터장 회귀.</p><p><a href="https://arxiv.org/abs/2209.03003">Liu et al. (2023), Flow Straight and Fast</a> — Rectified Flow와 Reflow.</p></div>
   </div>;
