@@ -1,0 +1,71 @@
+{
+  "model": "Unconditional DDPM \u00b7 small U-Net",
+  "dataset": "MNIST",
+  "epochs": 1,
+  "trainingExamples": 60000,
+  "steps": 200,
+  "seed": 42,
+  "trainingSeed": 42,
+  "samples": 64,
+  "schedule": "cosine",
+  "device": "cuda",
+  "width": 32,
+  "parameters": 271649,
+  "emaDecay": 0.995,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.15431146035194396
+    }
+  ],
+  "generated": "samples.png",
+  "reference": "reference.png",
+  "reverse": [
+    {
+      "step": 200,
+      "image": "reverse-0.png"
+    },
+    {
+      "step": 160,
+      "image": "reverse-1.png"
+    },
+    {
+      "step": 120,
+      "image": "reverse-2.png"
+    },
+    {
+      "step": 80,
+      "image": "reverse-3.png"
+    },
+    {
+      "step": 40,
+      "image": "reverse-4.png"
+    },
+    {
+      "step": 0,
+      "image": "reverse-5.png"
+    }
+  ],
+  "forward": [
+    {
+      "step": 0,
+      "image": "forward-0.png"
+    },
+    {
+      "step": 50,
+      "image": "forward-1.png"
+    },
+    {
+      "step": 100,
+      "image": "forward-2.png"
+    },
+    {
+      "step": 150,
+      "image": "forward-3.png"
+    },
+    {
+      "step": 200,
+      "image": "forward-4.png"
+    }
+  ]
+}
