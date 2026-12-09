@@ -1,147 +1,101 @@
-# Diffusion & Flow
+[웹페이지 바로가기](https://p4r4dox82.github.io/diffusion-and-flow) · [GitHub 저장소](https://github.com/p4r4dox82/diffusion-and-flow)
 
-Reverse SDE, Probability Flow ODE, Flow Matching ODE의 입자 궤적과 분포 변화를 비교하는 **React + Vite** 프로젝트입니다. 현재 웹앱은 배포용 기본 화면입니다. 1D mixture 데이터 생성과 모델 학습은 별도 Python 코드로 구현했으며, 로컬 생성 sampler와 비교 그래프를 지원하며 웹 연결은 아직 구현하지 않았습니다.
+# README
 
+이 페이지는 **노이즈가 데이터로 변하는 이동 규칙을 어떻게 배우고, 그 규칙이 어떤 경로와 분포 변화를 만드는지** 설명한다. MNIST는 생성 과정을 시각적으로 이해하기 위한 도입이며, 중심 주제는 Score-based와 Flow-based 접근의 특징과 생성 경로를 비교하는 것이다.
 
-## 현재 score 학습 경로
+## Chapter 00 — Diffusion 소개 · MNIST
 
-Score는 endpoint 선형 보간 대신 **VP와 VE forward noising**으로 각각 학습합니다. 각 모델을 Reverse SDE와 Probability Flow ODE가 공유하므로 총 네 생성 방식을 비교합니다. VP와 VE는 prior scale이 다르며 중간 분포가 같다고 전제하지 않습니다. 수식·초기화 근사·전체 옵션은 [VP/VE 안내](training/VP_VE.md)를 참조하세요.
+Diffusion은 데이터에 노이즈를 더하는 과정을 정의하고, 학습한 모델로 그 반대 방향의 생성을 수행한다. 이 챕터에서는 DDPM의 정방향 확산, 노이즈 예측 학습, 역방향 생성을 연결하고, MNIST 손글씨가 노이즈에서 만들어지는 모습을 보여준다.
 
-```sh
-conda activate diffusion-flow
-python -m training.train_score --sde both --preset all --steps 5000 \
-  --output training-runs/vp-ve-baseline
+이를 통해 **노이즈 예측이라는 학습 목표와 이미지를 만드는 생성 과정의 관계**를 이해할 수 있다. 생성은 특정 원본을 그대로 되감는 작업이 아니라 데이터와 유사한 새 표본을 만드는 과정이며, 생성 step은 모델을 학습하는 step·epoch와 다르다는 점도 구분한다. 여기의 MNIST 결과는 이후 SDE·ODE·Flow Matching의 비교 실험과는 별도의 DDPM 예제다.
 
-python -m training.sample_score \
-  --checkpoint training-runs/vp-ve-baseline/separated/vp/score.pt \
-               training-runs/vp-ve-baseline/separated/ve/score.pt \
-  --show
-```
+### 생성 이미지를 비교하고 과정을 따라가기
 
-로컬 `training-runs/vp-ve-smoke-600/`에는 3개 프리셋 × VP/VE 각각 600 step의 검증용 score 모델이 있습니다. 비교 이미지는 `training-runs/comparisons/vp-ve-smoke-600/separated/comparison.png`입니다. 학습 산출물은 Git에서 제외합니다. 기존 선형 보간 코드와 모델은 과거 실험 재현용으로 보존합니다. Flow Matching은 VP/VE와 별도 학습 경로이며, 현재 웹사이트에는 아직 연결하지 않았습니다.
+**선별한 생성 숫자 / 실제 MNIST** 버튼을 눌러 모델이 만든 숫자와 실제 손글씨를 번갈아 본다. 생성 과정 아래의 **노이즈 → 생성** 슬라이더를 움직이면 같은 16개 이미지가 잡음에서 숫자로 바뀐다. 슬라이더를 천천히 옮기며 획이 언제 나타나는지 살펴본다.
 
-## Flow Matching 추가
+이 조작은 새 이미지를 만드는 것이 아니라, 미리 생성한 같은 이미지의 시간을 바꿔 보여준다. 수식이나 학습 방법이 궁금하면 설명 제목을 눌러 펼친다.
 
-새 FM은 cosine/sine 조건부 경로로 velocity를 직접 학습합니다. VP/VE score 학습은 변경하지 않습니다. [FM 안내](training/FLOW_MATCHING.md)에 수식과 비교 조건을 정리했습니다.
+생성 과정을 보면 처음에는 숫자로 읽기 어려운 잡음이 나타나다가, 진행하면서 획과 윤곽이 드러나고 표본마다 서로 다른 손글씨로 구체화된다. 이는 모델이 정답 숫자 한 장을 출력하는 것이 아니라, noisy 입력의 상태에 맞는 국소적인 보정을 반복해 데이터 구조를 형성한다는 점을 보여준다. 결과에는 읽기 쉬운 숫자와 모호한 형태가 함께 있으므로, 학습이 이루어졌다는 것과 모든 표본이 완벽하다는 것은 구별해야 한다. 특히 선별 갤러리는 생성 가능성을 보여주는 예시이며 전체 표본의 품질이나 다양성을 정량적으로 입증하는 자료는 아니다.
 
-```sh
-python -m training.train_flow --preset all --steps 5000 --output training-runs/flow-baseline
-python -m training.sample_score \
-  --checkpoint training-runs/vp-ve-baseline/separated/vp/score.pt \
-               training-runs/vp-ve-baseline/separated/ve/score.pt \
-  --flow-checkpoint training-runs/flow-baseline/separated/velocity.pt --show
-```
+## Chapter 01 — 생성 모델의 직관
 
-로컬에는 각 프리셋 5,000 step으로 학습한 `training-runs/flow-baseline/`이 이미 있으므로 다시 학습하려면 새로운 output 경로를 지정합니다. 기존 선형 보간 FM과 구분되는 새 체크포인트입니다.
+관찰 대상을 이미지 한 장에서 표본 전체로 넓힌다. 1,280개 MNIST 생성 표본의 경로를 시간에 따라 살펴보며, 무작위 노이즈 집단이 어떻게 숫자의 구조를 갖추는지 관찰한다. 이어서 **밀도의 증가 방향인 score를 배우는 접근**과 **이동 속도인 velocity를 직접 배우는 접근**을 소개한다.
 
-## 조건부 mixture 모델
+이 챕터에서는 **개별 입자의 경로와 전체 분포의 변화가 서로 다른 관점**임을 배운다. 또한 784차원 이미지를 PCA 두 축으로 표시한 그림은 관찰용 투영이라는 점을 이해한다. 화면에서 점이나 경로가 겹친다고 실제 이미지가 같거나 고차원 경로가 교차하는 것은 아니다.
 
-기존 프리셋별 모델과 Reflow는 보존하며, 별도의 조건부 모델로 평균·분산·비중 조합을 입력할 수 있습니다. 현재는 성분 두 개, 평균 [-4,4], 분산 [0.09,1.44], 비중 [0.1,0.9]가 기본 학습 범위입니다. 수식과 표준편차/분산 구분, 지원 범위는 [조건부 학습 안내](training/CONDITIONAL.md)를 참조하세요.
+### 시점을 바꾸며 전체 분포 관찰하기
 
-```sh
-python -m training.train_conditional --steps 20000 \
-  --output training-runs/conditional-baseline
-python -m training.sample_conditional \
-  --checkpoint-dir training-runs/conditional-baseline \
-  --means -2.2 2.7 --variances 0.16 0.81 --weights 0.65 0.35 --show
-```
+먼저 **3D 보기**에서 그래프를 마우스로 드래그해 돌려 본다. 방향키로도 회전할 수 있고, 확대·축소 버튼으로 크기를 바꿀 수 있다. 길게 뻗은 X축은 생성 시간이고, 나머지 두 축은 이미지의 PCA 좌표다.
 
-로컬 `conditional-smoke-2000`은 각 2,000 update의 코드 검증용 모델입니다. 같은 checkpoint로 세 프리셋과 custom target을 생성했지만, 아직 품질을 충분히 검증한 최종 모델은 아닙니다. 새 조건부 Reflow는 포함하지 않습니다. 기존 학습 결과 180개 파일의 SHA256 동일성은 검증용 폴더의 preservation manifest로 확인했습니다.
+**−X · Noise**를 누르면 처음의 노이즈 분포가 정면으로 보인다. **+X · 현재 분포**를 누르고 시간 슬라이더를 움직이면, 점들이 어디에 모이는지 시간에 따라 살펴볼 수 있다.
 
-## 실행
+화면이 복잡하면 **전체 해제**를 누른 뒤 원하는 숫자만 체크한다. **전체 선택**을 누르면 모든 경로가 다시 나타난다. 숫자별 색은 마지막에 생성된 이미지의 추정 라벨이다. 좌표가 무엇을 뜻하는지는 **PCA 투영이란?**을 눌러 확인한다.
 
-Node.js 22.12 이상이 필요하며, Node.js 24 LTS 사용을 권장합니다.
+같은 결과도 3D에서는 개별 표본이 이동하는 경로로 보이고, 정면에서는 특정 시각의 분포로 보인다. 경로가 복잡하게 보인다는 인상과 표본 집단이 어디에 모이는지는 서로 다른 정보라는 뜻이다. 숫자 필터를 켜면 최종 추정 클래스에 따라 궤적을 나눌 수 있지만, 이것은 생성이 끝난 뒤 붙인 분류를 과거 시점에도 표시한 것이며 처음부터 노이즈마다 정답 숫자가 지정되어 있었다는 의미는 아니다.
 
-```sh
-npm ci
-npm run dev
-```
+다른 색의 점과 경로가 겹쳐 보이는 것도 생성 실패나 모델의 혼동으로 바로 해석할 수 없다. 현재 두 PCA 축이 보존하는 기준 이미지 분산은 약 16.9%에 불과해, 원래 이미지에서는 다른 표본도 비슷한 좌표에 놓일 수 있다. 따라서 이 그래프에서는 분포와 이동의 변화를 읽되, 숫자의 실제 형태나 고차원 경로의 교차 여부까지 판단하지 않는 것이 적절하다.
 
-터미널에 표시되는 로컬 주소를 브라우저로 엽니다. 종료는 `Ctrl+C`입니다. Vite 개발 서버를 사용하므로 `index.html` 파일을 직접 여는 방식은 사용하지 않습니다.
+## Chapter 02 — Score-based
 
-## 빌드와 확인
+Gaussian 노이즈 예측이 왜 score 추정으로 연결되는지 설명한다. 원본 하나에 대한 조건부 score를 가능한 원본들의 사후확률로 평균하면 전체 noisy-data 분포의 score가 된다. MSE로 학습한 노이즈 예측기는 이 관계에 필요한 조건부 평균 노이즈를 예측한다.
 
-```sh
-npm run build
-npm run preview
-```
+학습한 score를 이용해 Reverse SDE와 Probability Flow ODE를 구성하고, VP·VE의 서로 다른 노이즈화 방식을 비교한다. η 조절은 노이즈와 drift를 함께 바꾸어 결정적인 PF ODE부터 확률적인 Reverse SDE까지 연결한다. 입자 궤적과 histogram을 함께 보며 확률성·초기 노이즈 규모·목표 분포의 영향을 확인할 수 있다.
 
-배포 파일은 `dist/`에 생성됩니다. `node_modules/`와 `dist/`는 Git에 올리지 않으며 `package-lock.json`은 함께 올립니다.
+핵심은 **같은 score로 서로 다른 생성 동역학을 만들 수 있고, 같은 분포를 목표로 해도 입자 경로는 다를 수 있다**는 점이다. SDE·ODE의 등가성은 이상적인 조건에서의 시간별 주변 분포에 대한 성질이며, 개별 경로나 실제 근사 계산 결과의 완전한 일치를 뜻하지 않는다. VE 초반 그래프는 넓은 시작 분포가 실제로 좁아지는 모습을 축 확대 효과와 구별해 보여준다.
 
-## 구조
+### 같은 조건에서 SDE·ODE와 η 비교하기
 
-```text
-.github/workflows/deploy.yml  # GitHub Pages 자동 빌드·배포
-public/                      # 빌드 시 그대로 복사되는 파일
-src/
-  components/MethodPanel.jsx # 세 생성 방식의 공통 패널
-  data/methods.js            # 방식별 설명
-  App.jsx                    # 기본 화면 구성
-  main.jsx                   # React 진입점
-  styles.css                 # 공통 반응형 스타일
-index.html
-package.json
-package-lock.json
-vite.config.js
-```
+02.3에는 VP·VE 각각의 **Reverse SDE**, **Probability Flow ODE**, **η 샘플러** 그래프가 나온다. 처음에는 설정을 바꾸지 않고 시간 슬라이더만 움직여 본다. 왼쪽은 입자의 이동 경로, 오른쪽은 그 시각에 입자들이 어디에 얼마나 모여 있는지를 보여주는 histogram이다.
 
-## GitHub Pages
+**입자 하나 강조**를 켜면 하나의 입자가 진하게 보인다. 다른 경로를 클릭하거나 **강조 입자 랜덤 변경**을 누르면 비교할 입자를 바꿀 수 있다. 같은 초기 입자가 SDE와 ODE에서 어떻게 다르게 움직이는지 살펴본다.
 
-1. 이 프로젝트 폴더만 포함하는 전용 저장소에 소스를 올립니다. 상위 연구 저장소 전체를 업로드하지 않습니다.
-2. 저장소 **Settings → Pages → Source**에서 **GitHub Actions**를 선택합니다.
-3. `main` 브랜치에 push하거나 Actions에서 **Deploy to GitHub Pages**를 수동 실행합니다. 기본 브랜치가 다르면 `deploy.yml`의 `branches`를 수정합니다.
-4. 배포 완료 후 Pages 설정 또는 workflow에 표시된 주소를 엽니다.
+**확률성 η** 슬라이더를 옮긴 뒤 **η 적용 · 다시 전파**를 누른다. η = 0이면 ODE, η = 1이면 SDE와 같은 결과가 나온다. 두 끝값을 먼저 보고 0.5 같은 중간값을 넣어 보면 차이를 이해하기 쉽다. 같은 초기 난수로 다시 계산하므로 η를 바꾼 효과를 비교할 수 있다.
 
-워크플로는 `npm ci`와 `npm run build` 후 `dist/`만 배포합니다. `base: './'` 설정으로 저장소 하위 경로에서도 정적 asset을 찾습니다. 현재는 단일 페이지와 anchor 탐색을 사용합니다. 향후 client-side 경로를 추가하면 Pages 새로고침 처리도 별도로 구성해야 합니다.
+강조한 입자의 경로를 보면 Reverse SDE에는 단계마다 추가되는 무작위 변화가 나타나는 반면, PF ODE는 학습한 속도장에 따라 결정적으로 이동한다. 같은 초기 입자로 출발해도 끝점이 달라질 수 있다는 관찰은 두 방식의 등가성과 모순되지 않는다. 등가성의 대상은 같은 번호의 입자가 아니라 표본 전체의 시간별 밀도이기 때문이다. η의 양 끝값이 기준 ODE·SDE와 일치하고 중간값에서 확률성이 달라지는 비교 역시, 재학습 없이 하나의 score로 여러 생성 규칙을 구성할 수 있음을 보여준다. 다만 실제 histogram의 차이를 이론의 실패로 단정해서는 안 되며 score 근사와 적분 오차를 함께 고려해야 한다.
 
-GitHub 저장소: https://github.com/p4r4dox82/diffusion-and-flow
+목표 분포를 바꾸려면 **p_data 조절**을 켠다. Mean은 두 봉우리의 위치, Variance는 각 봉우리의 퍼짐, Weight는 각 집단의 비중을 정한다. 값을 바꾼 뒤 **분포 적용 · 다시 전파**를 누른다. Variance는 표준편차가 아니라 분산이다.
 
-배포 주소: https://p4r4dox82.github.io/diffusion-and-flow/
+**Prior에서 다시 샘플링**을 누르면 새 초기 입자로 다시 시작한다. 결과를 볼 때는 histogram과 점선을 함께 확인한다. Histogram은 현재 입자의 분포이고, 점선은 마지막에 도달하려는 목표 분포다.
 
-## 구현 예정
+VP와 VE를 비교할 때 가장 먼저 보이는 차이는 시작 분포의 규모다. VP의 prior 표준편차는 1, VE는 약 20이므로 같은 난수를 사용해도 출발 위치가 다르다. VE 초반 그래프에서 퍼짐이 줄고 봉우리가 높아지는 모습은 넓은 분포가 집중되는 과정으로 읽을 수 있다. 이 보조 그래프는 위치 축을 고정하므로 큰 그래프의 자동 확대 때문에 좁아 보이는 효과와 실제 분포 수축을 구별하는 데 도움이 된다. 목표 평균·분산·비중을 바꾸었을 때는 입자 하나의 도착점보다 histogram의 봉우리 위치·폭·질량 배분이 목표에 어떻게 대응하는지 함께 읽는 것이 중요하다.
 
-- 동일한 Gaussian 초기 입자로 세 생성 방식 비교
-- 시간–위치 궤적, histogram 및 두 ODE의 속도장
-- 목표 Gaussian mixture 프리셋
-- 재생·일시정지·시간 탐색과 생성 설정 조절
+## Chapter 03 — Flow-based
 
-정확한 함수에서의 이론적 관계와 학습·수치적분·표본 오차를 구분합니다.
+Flow Matching은 score를 거치지 않고 속도장을 직접 학습한다. 시작·끝 분포만으로는 중간의 목표 속도가 정해지지 않으므로, 노이즈와 데이터를 연결하는 조건부 경로를 만들고 그 미분을 학습 목표로 사용한다. Linear·Cosine/Sine 보간과 VP·VE 확산 경로를 통해 **경로 선택이 중간 분포와 학습할 속도를 결정한다**는 점을 설명한다. 학습용 보간선이 직선이어도, 실제 생성은 여러 목표 속도의 조건부 평균을 따라가므로 입자 궤적이 항상 직선이 되는 것은 아니다.
 
-참고: [Vite GitHub Pages 배포 가이드](https://vite.dev/guide/static-deploy.html#github-pages)
+### 학습 경로와 시간 진행을 구별하며 FM 살펴보기
 
-## 기존 선형 보간 실험 코드
+FM 결과에서는 **VP / VE / Linear / Cos·Sin**을 선택할 수 있다. **Linear**는 노이즈와 데이터를 선형 보간하는 경로, **Cos·Sin**은 cosine·sine 계수로 섞는 경로에서 각각 독립적으로 학습한 모델이다. 두 선택은 같은 모델의 표시 속도만 바꾼 것이 아니라, 학습에 사용한 중간 경로와 목표 속도 자체가 다르다.
 
-Python 학습 코드는 `training/`에 있습니다. 설치, 수학적 손실, 데이터 생성과 체크포인트 사용법은 [학습 안내](training/README.md)를 참조합니다.
+반면 **VP 또는 VE**를 선택하면 해당 확산 경로에서 학습한 하나의 FM 모델에 **Linear / Cos·Sin 시간 진행**을 적용한 두 그래프가 함께 나온다. 여기의 두 그래프는 학습 모델이 다른 것이 아니라 같은 흐름을 다른 속도로 따라간다. 따라서 독립 학습한 Linear·Cos/Sin 모델과 VP·VE 내부의 시간 진행 비교를 구별해서 읽어야 한다.
 
-```sh
-python -m pip install -r requirements-training.txt
-python -m training.generate --preset separated --output training-runs/data/separated.npz
-python -m training.train --preset all --output training-runs/baseline
-```
+먼저 **Linear**를 선택하고 시간 슬라이더를 움직여 본다. 다음에는 **Cos·Sin**을 선택해 중간 모양이 어떻게 달라지는지 확인한다. **VP / VE**를 선택했을 때는 두 시간 진행 그래프가 함께 나오므로, 같은 시점의 경로와 histogram을 나란히 비교한다. 경로를 바꿔도 목표 분포와 초기 난수는 유지된다.
 
-현재 로컬 `training-runs/smoke-600/`에는 세 기본 프리셋 각각 600 step의 실행 결과가 있습니다. `training-runs/data/unequal-width-50000.npz`는 서로 다른 표준편차의 사용자 정의 데이터 생성 예시입니다. 이 산출물은 Git에서 제외되며, 다른 컴퓨터에서는 위 명령으로 생성합니다. 짧은 실행은 학습 코드 확인용이며 생성 품질 검증 결과는 아닙니다. Score 모델은 noise prediction으로 학습하고 score로 변환하며, velocity 모델은 별도로 직접 회귀합니다. 로컬 sampler는 아래 명령으로 실행하며 웹앱 연결은 아직 구현하지 않았습니다.
+따라서 같은 진행률에서 두 histogram이 다르게 보인다는 사실만으로 한 모델이 더 잘 학습되었다고 판단할 수 없다. VP·VE 내부의 시간 진행 비교라면 서로 다른 속도로 같은 흐름을 따라가는 효과가 포함되어 있고, 독립 학습한 Linear·Cos/Sin 비교라면 학습 경로와 모델의 차이가 함께 포함된다. 이 구분을 통해 최종 목표가 같더라도 그곳에 도달하는 중간 상태는 하나로 정해지지 않는다는 점을 확인할 수 있다.
 
+### Teacher에서 Reflow 10회까지 비교하기
 
-## 기존 선형 보간 결과 확인
+Reflow는 직전 모델이 연결한 시작점과 끝점을 새 학습 쌍으로 사용한다. 끝점 쌍을 직선으로 다시 잇고 일정한 변위를 목표 속도로 주어, 기존 경로의 우회를 줄이는 새 흐름을 학습한다. 학습은 **Teacher → 1회 → 2회 → … → 10회**로 순차 진행하며, 화면에는 그중 **1·3·5·10회**를 골라 표시한다. 예를 들어 3회는 1회 결과에서 바로 학습한 것이 아니라, 2회 모델의 끝점으로 학습한 결과다.
 
-```sh
-python -m pip install -r requirements-training.txt
-python -m training.sample --checkpoint training-runs/smoke-600/separated/models.pt
-```
+Reflow 패널에서는 먼저 **Linear / Cos·Sin / VP / VE** 중 출발 모델인 teacher를 고른다. 그다음 **Teacher / 1회 / 3회 / 5회 / 10회** 체크박스에서 보고 싶은 결과만 남긴다. 처음에는 Teacher와 1회만 비교하고, 익숙해지면 다른 회차를 하나씩 추가하면 된다.
 
-출력 폴더의 `comparison.png`에서 세 방식의 궤적과 최종 histogram을 볼 수 있습니다. `samples.npz`와 `report.json`도 함께 저장됩니다. sampler 설정과 endpoint 근사는 [학습 안내](training/README.md#로컬-sampler와-비교-그래프)를 참고하세요. GitHub에 업로드하지 않고 로컬에서만 실행할 수 있습니다.
+이 패널에는 별도의 시간 진행 선택이 없다. 각 teacher의 원래 학습 시간에 맞춰 비교하며, VP·VE teacher의 종료 시간만 화면의 공통 진행률에 맞춘다. 모든 Reflow 학생은 직전 모델의 끝점 쌍을 잇는 선형 경로로 학습한다.
 
+**한 그래프에서 비교**를 누르면 선택한 회차들이 색깔별로 한 화면에 겹쳐 나온다. 다시 누르면 각각의 그래프로 돌아간다. **입자 하나 강조**를 켜면 같은 초기 입자의 경로를 회차별로 비교할 수 있다. 다른 입자는 경로를 클릭하거나 **강조 입자 랜덤 변경**을 눌러 고른다.
 
-## FM 두 경로 비교
+목표 분포를 바꾸거나 새 초기 입자로 시작하고 싶으면 Chapter 02처럼 **p_data 조절** 또는 **Prior에서 다시 샘플링**을 사용한다.
 
-`training.train_flow --path linear|cosine|both`로 경로를 선택할 수 있습니다. `both`이면 각 target마다 독립 velocity 모델 두 개를 저장합니다. `sample_score --flow-checkpoint`에 선형·cosine 체크포인트를 함께 주면 VP/VE 네 행과 FM 두 행을 비교합니다. 자세한 명령은 [FM 안내](training/FLOW_MATCHING.md#두-경로-선택)를 참조하세요. 기존 `flow-baseline`은 cosine/sine 모델이며 유지합니다.
+이 비교에서는 최종 histogram과 입자별 궤적을 동시에 볼 수 있다. 끝점 분포가 비슷하게 보이더라도 그곳까지 이동하는 속도와 경로는 다를 수 있으므로, Reflow가 바꾸려는 것은 최종 분포만이 아니라 그 분포를 운반하는 방식임을 읽을 수 있다. 화면에서 1·3·5·10회만 표시하는 것은 긴 순차 학습 과정의 일부를 고른 것이며, 표시하지 않은 회차를 건너뛰어 학습했다는 뜻은 아니다.
 
+### 기준 직선과 RMSE로 결과 읽기
 
-## Reflow
+**입자 하나 강조**를 켜면 이동 경로 위에 **옅은 점선**이 함께 나온다. 이 선은 선택 입자의 시작점과 마지막 도착점을 곧게 이은 기준선이다. 시간 슬라이더를 움직이며 진한 실제 경로가 기준선에서 얼마나 벗어나는지 살펴본다. 오른쪽 histogram의 목표 밀도 점선과는 다른 선이다.
 
-선형 FM teacher로부터 endpoint pair를 만들고 1회 Reflow를 적용하는 학습·평가 코드를 추가했습니다. 세 target의 로컬 모델은 `training-runs/reflow-baseline/`, 비교 결과는 `training-runs/comparisons/reflow/`에 있습니다. [Reflow 안내](training/REFLOW.md)에 명령과 지표를 정리했습니다.
+모델 이름이나 색상 범례 옆에는 **RMSE**가 나온다. 실제 경로와 기준선의 차이를 숫자로 나타낸 값으로, 작을수록 일정 속도의 직선에 가깝다. 전체 생성 구간으로 계산하므로 시간 슬라이더를 움직여도 값은 바뀌지 않고, 다른 입자를 고르면 새 입자의 값이 표시된다.
 
+이 비교로 **Reflow가 경로를 곧게 만드는 원리와, 반복 횟수가 늘어도 모든 입자의 오차가 매번 줄지는 않는다는 한계**를 배운다. 이론의 평균적인 속도 기반 비직선성과 화면의 단일 입자 위치 RMSE는 다르고, 실제 학습·표본·적분 오차도 남는다. 따라서 RMSE만으로 생성 품질을 판단하지 말고, 최종 histogram이 목표 밀도와 얼마나 일치하는지도 함께 확인해야 한다. 경로의 곧음과 최종 분포의 정확도는 구별해서 해석할 대상이다. 낮은 RMSE와 목표 밀도에서 벗어난 histogram이 함께 나타난다면, 일정 속도에 가깝게 움직이더라도 도착 분포는 부정확할 수 있다는 의미다. 반대로 더 큰 RMSE만으로 데이터 분포를 덜 잘 재현한다고 결론 내릴 수는 없다. 회차별 수치는 단조 개선을 확인하는 점수판보다, 이 두 성질이 어떻게 함께 변하는지 살펴보는 도구로 해석하는 것이 적절하다.
 
-## 웹 설명과 MNIST Diffusion
+---
 
-왼쪽 목차, 단계별 Diffusion / Flow 비교, MNIST DDPM 소개와 실제 생성 결과를 제공합니다. MNIST 학습과 재현 방법은 [MNIST 안내](training/MNIST.md)를 참고하세요. 기존 1D 학습 실험은 그대로 유지합니다.
+참고자료: [DDPM](https://arxiv.org/abs/2006.11239), [Score-based SDE](https://arxiv.org/abs/2011.13456), [Flow Matching](https://arxiv.org/abs/2210.02747), [Rectified Flow·Reflow](https://arxiv.org/abs/2209.03003).
