@@ -66,7 +66,7 @@ export default function FlowPropagation({ variant='fm' }) {
   },[enabled,reflow]);
   const update=(index,value)=>setDraft(c=>c.map((v,i)=>i===index?Number(value):v));
   const linearity=useMemo(()=>reflow&&highlight&&run?run.methods.map((_,i)=>trajectoryLinearity(run,i,particle)):null,[reflow,highlight,run,particle]);
-  const metric=i=>linearity&&<span className="flow-linearity" title="전체 생성 시간에서 시작점과 끝점을 일정 속도로 잇는 직선과의 오차">직선 오차 {(100*linearity[i].relativeError).toFixed(2)}% <small>· RMSE {linearity[i].rmse.toFixed(4)}</small></span>;
+  const metric=i=>linearity&&<span className="flow-linearity" title="전체 생성 시간에서 시작점과 끝점을 일정 속도로 잇는 직선과의 오차">RMSE {linearity[i].rmse.toFixed(4)}</span>;
   const active=run?.condition||draft;
   const label=reflow?'Reflow':'Flow Matching';
   const continuous=raw?raw.every(model=>model.conditioned):!reflow;
@@ -80,7 +80,7 @@ export default function FlowPropagation({ variant='fm' }) {
     {run&&<>
       <p className="small">현재 p_data: mean ({active[0].toFixed(2)}, {active[1].toFixed(2)}) · variance ({active[2].toFixed(2)}, {active[3].toFixed(2)}) · weight ({active[4].toFixed(2)}, {(1-active[4]).toFixed(2)})</p>
       <div aria-busy={busy} className={busy?'score-running':''}>{reflow&&combined?(visibleRounds.length?<section className="score-method"><h4>Teacher · Reflow 한 그래프에서 비교</h4><div className="flow-plot-legend">{run.methods.map((m,i)=>visibleRounds.includes(i)&&<span key={m.id}><i style={{background:m.color}}/>{m.label}{metric(i)}</span>)}</div><PropagationPlot run={run} methods={run.methods.map((_,i)=>i).filter(i=>visibleRounds.includes(i))} frame={frame} highlight={highlight} particle={particle} onSelect={setParticle}/></section>:<p className="small">비교할 회차를 하나 이상 선택해 주세요.</p>):run.methods.map((method,i)=>reflow&&!visibleRounds.includes(i)?null:<section className="score-method" key={method.id}><h4>{method.label}{metric(i)}</h4><p className="small">학습 {method.trainingSteps.toLocaleString()} updates · Heun 320 step · prior 표준편차 {method.priorStd.toFixed(2)}</p><PropagationPlot run={run} method={i} frame={frame} highlight={highlight} particle={particle} onSelect={setParticle}/></section>)}</div>
-      {linearity&&<p className="small flow-linearity-note">입자 {particle+1}의 전체 궤적을 x_line(s) = x_start + s(x_end − x_start)와 비교합니다. 직선 오차는 시간에 따른 RMSE를 해당 궤적의 위치 범위(max−min)로 나눈 백분율이며, 0%에 가까울수록 일정 속도의 선형 함수에 가깝습니다. RMSE는 위치 x 단위입니다. 시간 슬라이더와 관계없이 전체 생성 구간을 평가하며, 정지한 궤적은 0%로 표시합니다.</p>}
+      {linearity&&<p className="small flow-linearity-note">입자 {particle+1}의 전체 궤적을 x_line(s) = x_start + s(x_end − x_start)와 비교합니다. RMSE는 기준 직선과의 위치 차이를 전체 시간에 걸쳐 제곱 평균한 뒤 제곱근을 취한 값입니다. 위치 x 단위이며, 0에 가까울수록 일정 속도의 선형 함수에 가깝습니다. 시간 슬라이더와 관계없이 전체 생성 구간을 평가합니다.</p>}
       <p className="small">같은 입자 번호가 모든 그래프에서 함께 강조됩니다. 점선은 최종 목표 밀도이며, histogram은 현재 시각의 표본 분포입니다. 생성 시간은 {run.timeSymbol||'s'} = 0 → {run.times.at(-1).toFixed(3)}입니다. ODE는 결정적이므로 같은 seed와 설정에서는 같은 결과가 나옵니다. 브라우저에서는 학습된 velocity를 시간별 1D 격자에서 평가하고 선형 보간해 Heun으로 적분합니다.</p>
       {family&&<p className="small">VP는 N(0,1), VE는 표준편차 약 20의 Gaussian에서 시작합니다. 두 prior는 각 확산 경로의 종단 분포에 대한 근사입니다. 두 그래프의 공통 진행률은 s = 0 → 1이고, 원래 확산 시간 τ = 0.001에서 멈춥니다. 같은 확산 경로의 시간 진행만 바꾸므로 이상적인 적분에서 최종 분포는 같습니다. VP와 VE는 같은 표준정규 난수를 사용해도 실제 시작 위치의 스케일이 다르고, 중간 분포도 같다고 전제하지 않습니다.</p>}
       {reflow&&path==='ve'&&<p className="small">현재 VE 체크포인트에서는 Reflow를 반복하면서 최종 분포가 teacher보다 넓어지는 학습 오차가 관찰됩니다. 회차별 histogram과 목표 밀도를 함께 비교해 주세요.</p>}

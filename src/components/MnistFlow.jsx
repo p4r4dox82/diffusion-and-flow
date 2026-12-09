@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import MathFormula from './Math.jsx';
 import { cameraPoint, DIGIT_COLORS, endpointView, FLOW_LENGTH, worldPoint } from '../lib/mnistFlow.js';
 
 const assets = `${import.meta.env.BASE_URL}mnist-flow/`;
@@ -97,6 +98,15 @@ export default function MnistFlow() {
       <label className="timeline flow-timeline">생성 시간<input type="range" min="0" max={data.metadata.frames-1} step="1" value={frame} disabled={mode==='noise'} onChange={e=>setFrame(Number(e.target.value))}/><output>{mode==='noise'?'t = 0.00':`t = ${data.metadata.times[frame].toFixed(2)}`}</output></label>
       <div className="flow-zoom" role="group" aria-label="확대 축소"><button onClick={()=>setCamera(c=>({...c,zoom:Math.max(.5,c.zoom-.15)}))} aria-label="축소">−</button><button onClick={()=>setCamera(c=>({...c,zoom:Math.min(2,c.zoom+.15)}))} aria-label="확대">＋</button><span>드래그 또는 방향키로 회전 · X축에서 20° 이내면 분포만 표시</span></div>
       <p className="small">실제 784차원 DDPM 생성 경로를 모든 시간에 동일한 PCA 두 축으로 투영했습니다. 색과 필터는 최종 이미지의 15-NN 추정 label입니다. PCA 두 축이 보존하는 분산은 {(100*data.metadata.pcaVariance).toFixed(1)}%이며 숫자 영역이 겹칠 수 있습니다.</p>
+      <details className="theory-details pca-explanation">
+        <summary>PCA 투영이란?</summary>
+        <p>PCA(Principal Component Analysis, 주성분 분석)는 고차원 데이터에서 표본 간 차이가 크게 나타나는 방향을 찾아, 적은 수의 좌표로 표현하는 방법입니다. MNIST 한 장은 28 × 28 = 784개의 픽셀값을 가진 784차원 벡터입니다. 이 그래프는 그 벡터를 두 방향으로 투영해 점 하나로 표시합니다.</p>
+        <p>먼저 평균 이미지 μ를 빼고, 분산이 가장 큰 방향을 PC1으로 정합니다. PC1에 수직인 방향 중 분산이 가장 큰 방향이 PC2입니다. 각 방향으로 얼마나 뻗어 있는지를 내적으로 계산한 값이 두 좌표가 됩니다.</p>
+        <MathFormula tex={String.raw`x\in\mathbb R^{784},\qquad y=\langle x-\mu,w_1\rangle,\qquad z=\langle x-\mu,w_2\rangle,\qquad w_1^{\top}w_2=0`} block label="w₁, w₂는 두 주성분 방향입니다. 그래프의 Y·Z축은 이 투영 좌표이고 X축은 생성 시간입니다." />
+        <p>이 시각화에서는 실제 MNIST test 이미지로 구한 평균과 PCA 축을 모든 생성 시간에 동일하게 적용합니다. 시간마다 축을 새로 구하지 않으므로 점의 이동을 같은 좌표계에서 비교할 수 있습니다. 생성 모델이 이 2차원 공간에서 학습하거나 이동하는 것은 아니며, 실제 784차원 이미지의 변화를 관찰하기 위한 표시입니다.</p>
+        <p>현재 두 축이 보존하는 분산은 기준 MNIST 데이터 전체 픽셀 분산의 <strong>{(100*data.metadata.pcaVariance).toFixed(1)}%</strong>입니다. 이는 숫자 분류 정확도나 생성 품질 점수가 아닙니다. 나머지 방향의 정보가 생략되므로 다른 이미지가 겹쳐 보이거나, 2차원에서 가까운 점이 실제로는 다를 수 있습니다. 투영된 경로가 교차해도 원래 784차원 경로가 교차했다고 단정할 수 없습니다.</p>
+        <p className="small">PCA 축은 숫자 라벨로 학습한 분류 경계가 아닙니다. 점의 색과 숫자 필터에 쓰인 15-NN 추정 라벨은 별도로 계산한 표시 정보입니다.</p>
+      </details>
     </>}
   </section>;
 }

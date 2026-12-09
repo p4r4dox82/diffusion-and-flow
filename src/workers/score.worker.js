@@ -1,7 +1,7 @@
 import {compileModel,makeTable,simulate,STEPS} from '../lib/scoreSimulation.js';
 let cachedKey='',cachedTables=null;
 self.onmessage=async({data})=>{
-  const {id,raw,condition,seed}=data;
+  const {id,raw,condition,seed,eta=.5}=data;
   try {
     const models=raw.map(m=>compileModel(m,condition)),key=JSON.stringify(models[0].c);
     if(key!==cachedKey){
@@ -13,7 +13,7 @@ self.onmessage=async({data})=>{
       }
       cachedTables=tables;cachedKey=key;
     }
-    const result=simulate(cachedTables,models,seed);
+    const result=simulate(cachedTables,models,seed,undefined,undefined,eta);
     self.postMessage({id,result},[result.states.buffer,result.times.buffer]);
   }catch(e){self.postMessage({id,error:e.message});}
 };

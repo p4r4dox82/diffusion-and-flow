@@ -25,6 +25,28 @@ export const flowSections = [
 ];
 
 export const equations = {
+  etaSampler: String.raw`\mathrm dx=\left[-f(x,\tau)+\frac{1+\eta^2}{2}g^2(\tau)s_\theta(x,\tau)\right]\mathrm du+\eta g(\tau)\,\mathrm dW_u,\qquad \tau=1-u.`,
+  scoreBayesDerivation: String.raw`\begin{aligned}q_t(x)&=\int q(x\mid x_0)p_{\mathrm{data}}(x_0)\,\mathrm dx_0,\\\nabla_x\log q_t(x)&=\int\frac{q(x\mid x_0)p_{\mathrm{data}}(x_0)}{q_t(x)}\nabla_x\log q(x\mid x_0)\,\mathrm dx_0\\&=\mathbb E_{x_0\mid x_t=x}[\nabla_x\log q(x\mid x_0)].\end{aligned}`,
+  routeScoreLearning: String.raw`\begin{aligned}\mathcal L_\epsilon&=\mathbb E\|\epsilon_\theta(x_\tau,\tau)-\epsilon\|^2,\\s_\theta(x,\tau)&=-\frac{\epsilon_\theta(x,\tau)}{\sigma(\tau)}\approx\nabla_x\log p_\tau(x).\end{aligned}`,
+  routeScoreGeneration: String.raw`\begin{aligned}\text{SDE: }\mathrm dx&=[f-g^2s_\theta]\,\mathrm d\tau+g\,\mathrm d\bar W_\tau,\\\text{PF ODE: }\mathrm dx&=[f-\tfrac12g^2s_\theta]\,\mathrm d\tau.\end{aligned}`,
+  routeVelocityLearning: String.raw`\begin{aligned}x_s&=(1-s)z+sy,\quad u_s=y-z,\\\mathcal L_v&=\mathbb E\|v_\theta(x_s,s)-u_s\|^2.\end{aligned}`,
+  routeVelocityGeneration: String.raw`\frac{\mathrm dx_s}{\mathrm ds}=v_\theta(x_s,s),\qquad x_{s=0}=z,\quad s:0\to1.`,
+
+  reflowConditionalMean: String.raw`D_k=B_k-A_k,\quad X_t^k=(1-t)A_k+tB_k,\quad v_k(x,t)=\mathbb E[D_k\mid X_t^k=x],\quad \dot Z_t^k=v_k(Z_t^k,t),\ Z_0^k=A_k`,
+  reflowProjection: String.raw`\mathbb E\|D_k-w(X_t^k,t)\|^2=\mathbb E\|D_k-v_k(X_t^k,t)\|^2+\mathbb E\|v_k(X_t^k,t)-w(X_t^k,t)\|^2`,
+  reflowStraightness: String.raw`S_k:=\mathbb E\int_0^1\|\dot Z_t^k-(Z_1^k-Z_0^k)\|^2\,\mathrm dt\geq0,\qquad S_k=0\ \Longrightarrow\ Z_t^k=(1-t)Z_0^k+tZ_1^k\ \text{a.s.}`,
+  reflowEnergy: String.raw`\begin{aligned}C_k&:=\mathbb E\|B_k-A_k\|^2,\qquad (A_{k+1},B_{k+1}):=(Z_0^k,Z_1^k),\\ R_k&:=\int_0^1\mathbb E\|D_k-v_k(X_t^k,t)\|^2\,\mathrm dt,\\ \mathbb E\int_0^1\|\dot Z_t^k\|^2\,\mathrm dt&=C_k-R_k,\\ S_k&=C_k-R_k-C_{k+1},\qquad C_k-C_{k+1}=R_k+S_k\geq0.\end{aligned}`,
+  reflowRate: String.raw`\sum_{k=0}^{N-1}S_k\leq C_0-C_N\leq C_0,\qquad \min_{0\leq k<N}S_k\leq\frac1N\sum_{k=0}^{N-1}S_k\leq\frac{C_0}{N}`,
+  reflowPositionBound: String.raw`\mathbb E\int_0^1\|Z_t^k-[(1-t)Z_0^k+tZ_1^k]\|^2\,\mathrm dt\leq S_k`,
+  reflowOneDimensional: String.raw`F_t(z)=(1-t)z+tT(z),\qquad v(F_t(z),t)=T(z)-z\quad\Longrightarrow\quad Z_t=F_t(Z_0)`,
+
+  gaussianBaseScore: String.raw`\epsilon\sim\mathcal N(0,I),\quad \nabla_\epsilon\log\phi(\epsilon)=-\epsilon,\qquad x=\mu+\sigma\epsilon\ \Longrightarrow\ \nabla_x\log q(x)=-\frac{x-\mu}{\sigma^2}=-\frac{\epsilon}{\sigma}`,
+  gaussianNoisingScore: String.raw`\begin{aligned}x_\tau&=a(\tau)x_0+\sigma(\tau)\epsilon,\\q(x\mid x_0)&=\mathcal N\!\left(a(\tau)x_0,\sigma^2(\tau)I\right),\\\nabla_x\log q_\tau(x)&=-\frac{\mathbb E[\epsilon\mid x_\tau=x]}{\sigma(\tau)}\\&\approx-\frac{\epsilon_\theta(x,\tau)}{\sigma(\tau)}.\end{aligned}`,
+  reverseDensityEquivalence: String.raw`\begin{aligned}\partial_u\rho_u&=-\nabla\!\cdot\left[(-f+g^2\nabla\log\rho_u)\rho_u\right]+\tfrac12g^2\Delta\rho_u\\&=-\nabla\!\cdot\left[\left(-f+\tfrac12g^2\nabla\log\rho_u\right)\rho_u\right],\qquad u=1-\tau.\end{aligned}`,
+  equalMarginals: String.raw`\mathcal L(X_\tau^{\mathrm{forward}})=\mathcal L(X_\tau^{\mathrm{reverse}})=\mathcal L(X_\tau^{\mathrm{PF}})=p_\tau\quad\text{(ideal conditions)}`,
+  veTerminalStd: String.raw`\sigma_{\mathrm{noise}}(1)=\sqrt{20^2-0.01^2}\approx20,\qquad \operatorname{Std}(x_\tau)=\sqrt{\operatorname{Var}(x_0)+\sigma_{\mathrm{noise}}^2(\tau)}`,
+  fmTrainingExample: String.raw`\begin{aligned}z&\sim p_{\mathrm{prior}},\quad y\sim p_{\mathrm{data}},\quad s\sim\mathcal U(0,1),\\ x_s&=a(s)z+b(s)y,\qquad v_{\mathrm{target}}=a'(s)z+b'(s)y,\\ \mathcal L&=\mathbb E\left[\|v_\theta(x_s,s)-v_{\mathrm{target}}\|^2\right].\end{aligned}`,
+
   noisingKernel: String.raw`x_\tau=a(\tau)x_0+s(\tau)\epsilon,\qquad \epsilon\sim\mathcal N(0,I),\qquad s_\theta(x,\tau)=-\epsilon_\theta(x,\tau)/s(\tau)`,
   vpVariance: String.raw`\operatorname{Var}(x_\tau)=a^2(\tau)\operatorname{Var}(x_0)+1-a^2(\tau)`,
   veKernel: String.raw`a(\tau)=1,\qquad r=\sigma_{\max}/\sigma_{\min},\qquad s^2(\tau)=\sigma_{\min}^2(r^{2\tau}-1)`,
@@ -72,7 +94,7 @@ export const equations = {
   score: String.raw`s^*(x,t)=\nabla_x\log q_t(x),\qquad q_t(x)=\int q(x\mid x_0)\,p_{\mathrm{data}}(x_0)\,\mathrm{d}x_0`,
   conditionalScore: String.raw`\nabla_{x_t}\log q(x_t\mid x_0)=-\frac{x_t-\sqrt{\bar\alpha_t}\,x_0}{1-\bar\alpha_t}=-\frac{\epsilon}{\sqrt{1-\bar\alpha_t}}`,
   scoreEstimate: String.raw`\boxed{s_\theta(x,t)=-\frac{\epsilon_\theta(x,t)}{\sqrt{1-\bar\alpha_t}}}\;\approx\;\nabla_x\log q_t(x)`,
-  scoreIdentity: String.raw`\nabla_x\log q_t(x)=\mathbb{E}\!\left[\nabla_x\log q(x_t\mid x_0)\mid x_t=x\right]`,
+  scoreIdentity: String.raw`\begin{aligned}\nabla_x\log q_t(x)&=\mathbb E\!\left[\nabla_x\log q(x_t\mid x_0)\mid x_t=x\right]\\&=-\frac{\mathbb E[\epsilon\mid x_t=x]}{\sqrt{1-\bar\alpha_t}}.\end{aligned}`,
   sde: String.raw`\mathrm{d}x=f(x,\tau)\,\mathrm{d}\tau+g(\tau)\,\mathrm{d}W_\tau`,
   vp: String.raw`f(x,\tau)=-\tfrac12\beta(\tau)x,\qquad g(\tau)=\sqrt{\beta(\tau)}`,
   vpMarginal: String.raw`a(\tau)=\exp\!\left(-\tfrac12\int_0^\tau\beta(u)\,\mathrm{d}u\right),\qquad \sigma^2(\tau)=1-a^2(\tau)`,

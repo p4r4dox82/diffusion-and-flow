@@ -45,8 +45,9 @@ export function random(seed) {
   return ()=>{state=(state+0x6D2B79F5)|0;let n=Math.imul(state^(state>>>15),1|state);n^=n+Math.imul(n^(n>>>7),61|n);return ((n^(n>>>14))>>>0)/4294967296;};
 }
 export function normal(rng) {return Math.sqrt(-2*Math.log(Math.max(rng(),1e-12)))*Math.cos(2*Math.PI*rng());}
-export function simulate(tables,models,seed,particles=PARTICLES,steps=STEPS) {
-  const frames=steps+1,states=new Float32Array(4*frames*particles),times=Float64Array.from({length:frames},(_,i)=>(1-Math.max(models[0].raw.epsilon,models[1].raw.epsilon))*i/steps);
+export function simulate(tables,models,seed,particles=PARTICLES,steps=STEPS,eta=.5) {
+  if(!Number.isFinite(eta)||eta<0||eta>1)throw Error("η는 0~1 범위여야 합니다.");
+  const frames=steps+1,states=new Float32Array(6*frames*particles),times=Float64Array.from({length:frames},(_,i)=>(1-Math.max(models[0].raw.epsilon,models[1].raw.epsilon))*i/steps);
   const rng=random(seed),z=Float64Array.from({length:particles},()=>normal(rng));
   for(let kind=0;kind<2;kind++){
     const model=models[kind],d=model.raw.diffusion,prior=kind===0?1:Math.sqrt(d.sigma_max**2-d.sigma_min**2),noise=random(seed^0x9e3779b9);
@@ -63,9 +64,23 @@ export function simulate(tables,models,seed,particles=PARTICLES,steps=STEPS) {
       states.set(sde,((kind*2)*frames+f+1)*particles);states.set(ode,((kind*2+1)*frames+f+1)*particles);
     }
   }
+  for(let kind=0;kind<2;kind++){
+    const offset=(4+kind)*frames*particles;
+    if(eta===0||eta===1){const source=(kind*2+(eta===0?1:0))*frames*particles;states.set(states.subarray(source,source+frames*particles),offset);continue;}
+    const prior=kind===0?1:Math.sqrt(models[kind].raw.diffusion.sigma_max**2-models[kind].raw.diffusion.sigma_min**2);
+    const x=Float64Array.from(z,v=>v*prior),noise=random(seed^0x9e3779b9),coefficient=.5*(1+eta*eta);states.set(x,offset);
+    for(let f=0;f<steps;f++){
+      const dt=times[f+1]-times[f],a=tables[kind][f],noiseScale=eta*Math.sqrt(a.g2*dt);
+      for(let j=0;j<particles;j++){
+        const y=x[j];x[j]=y+dt*(.5*a.beta*y+coefficient*a.g2*lookup(a,y))+noiseScale*normal(noise);
+        if(!Number.isFinite(x[j]))throw Error('η 샘플러의 적분이 불안정합니다.');
+      }
+      states.set(x,offset+(f+1)*particles);
+    }
+  }
   const sorted=Array.from(z,(_,i)=>i).sort((a,b)=>z[a]-z[b]);
   const traces=Array.from({length:64},(_,i)=>sorted[Math.round(i*(particles-1)/63)]);
-  return {states,times,particles,frames,traces,seed,condition:models[0].c};
+  return {states,times,particles,frames,traces,seed,condition:models[0].c,eta,timeLabel:'생성 시간 u = 1 − τ',methods:[...models.flatMap((m,k)=>[{id:`${m.raw.kind}-sde`,label:`${m.raw.kind.toUpperCase()} Reverse SDE`,color:'#b84c42',earlyZoom:k===1},{id:`${m.raw.kind}-ode`,label:`${m.raw.kind.toUpperCase()} PF ODE`,color:'#4277ac',earlyZoom:k===1}]),...models.map((m,k)=>({id:`${m.raw.kind}-eta`,label:`${m.raw.kind.toUpperCase()} η = ${eta.toFixed(2)}`,color:'#9062a4',earlyZoom:k===1}))]};
 }
 export function targetDensity(x,c) {
   const g=(m,v)=>Math.exp(-.5*(x-m)**2/v)/Math.sqrt(2*Math.PI*v);
