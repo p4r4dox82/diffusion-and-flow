@@ -112,3 +112,12 @@
 .flow-linearity{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:3px 7px;border-radius:4px;background:#f0f4ee;color:#365b43;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}.flow-linearity small{font-size:10px;color:var(--muted)}.flow-linearity-note{padding:10px 12px;background:#f7f9f4;border-radius:5px}.score-method h4{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.flow-plot-legend>span{flex-wrap:wrap}
 
 .flow-path-options [aria-label="Reflow teacher 조합 선택"]{display:grid;grid-template-columns:1fr 1fr}.flow-path-options [aria-label="Reflow teacher 조합 선택"] button{padding:8px 5px;font-size:11px;white-space:normal}
+
+/* Language selection remains available on narrow screens. */
+.header-actions { display:flex; align-items:center; gap:16px; }
+.language-toggle { display:flex; border:1px solid #cbd4c8; border-radius:6px; overflow:hidden; flex-shrink:0; }
+.language-toggle button { background:transparent; border:0; padding:6px 10px; font:inherit; font-size:12px; color:inherit; cursor:pointer; }
+.language-toggle button[aria-pressed="true"] { background:#294c3d; color:#fff; }
+.language-toggle button:focus-visible { outline:2px solid #ad752d; outline-offset:-3px; }
+html[lang="en"] .hero h1 { font-size:clamp(40px,6vw,76px); }
+@media(max-width:600px) { .header-actions { gap:8px; } .language-toggle button { padding:6px 7px; } .site-header .header-note { display:none; } }

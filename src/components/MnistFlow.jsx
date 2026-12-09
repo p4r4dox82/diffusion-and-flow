@@ -1,3 +1,4 @@
+import { translate, useLanguage } from '../i18n/locale.js';
 import { useEffect, useRef, useState } from 'react';
 import MathFormula from './Math.jsx';
 import { cameraPoint, DIGIT_COLORS, endpointView, FLOW_LENGTH, worldPoint } from '../lib/mnistFlow.js';
@@ -25,7 +26,7 @@ function draw(canvas, data, projection, selected, frame, camera) {
   };
   if(mode==='flow') {
     plane(-halfLength);plane(halfLength);line([-halfLength,-1.5,-1.5],[halfLength,-1.5,-1.5],'#a5b49b');
-    text('X · 생성 시간 →',[0,-1.5,-1.8]);text('Noise · 0',[-halfLength,0,1.75]);text('Digits · 1',[halfLength,0,1.75]);
+    text(translate('X · 생성 시간 →'),[0,-1.5,-1.8]);text('Noise · 0',[-halfLength,0,1.75]);text('Digits · 1',[halfLength,0,1.75]);
     // Group by digit to keep all 1,280 paths responsive without thousands of DOM nodes.
     ctx.globalAlpha=.7;ctx.lineWidth=.85;
     for(let digit=0;digit<10;digit++) {
@@ -54,6 +55,7 @@ function draw(canvas, data, projection, selected, frame, camera) {
 }
 
 export default function MnistFlow() {
+  const language=useLanguage();
   const [data,setData]=useState(null),[error,setError]=useState(false);
   const projection='pca';
   const [selected,setSelected]=useState(Array(10).fill(true));
@@ -75,7 +77,7 @@ export default function MnistFlow() {
     let raf;const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>draw(canvas,data,projection,selected,frame,camera));};
     const observer=new ResizeObserver(render);observer.observe(canvas);render();
     return()=>{observer.disconnect();cancelAnimationFrame(raf);};
-  },[data,projection,selected,frame,camera]);
+  },[data,projection,selected,frame,camera,language]);
   const mode=endpointView(camera.yaw,camera.pitch);
   const counts=data?Array.from({length:10},(_,k)=>data.metadata.labels.filter(n=>n===k).length):[];
   const count=counts.reduce((sum,n,k)=>sum+(selected[k]?n:0),0);

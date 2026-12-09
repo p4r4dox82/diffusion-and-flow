@@ -1,3 +1,4 @@
+import { translate, useLanguage } from '../i18n/locale.js';
 import { useEffect, useRef } from 'react';
 import { targetDensity } from '../lib/scoreSimulation.js';
 const colors=['#b84c42','#4277ac'];
@@ -28,7 +29,7 @@ function draw(canvas,run,methods,frame,highlight,particle) {
   ctx.font='10px sans-serif';ctx.strokeStyle='#dfe5dd';ctx.fillStyle='#718079';ctx.lineWidth=1;
   for(let i=0;i<=4;i++){const y=top+(bottom-top)*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.textAlign='right';ctx.fillText((high-(high-low)*i/4).toFixed(1),left-6,y+3);}
   ctx.textAlign='center';for(let i=0;i<=4;i++){const time=startTime+(run.times.at(-1)-startTime)*i/4;ctx.fillText(time.toFixed(2),left+(right-left)*i/4,229);}
-  ctx.fillText(run.timeLabel||'생성 시간 u = 1 − τ',(left+right)/2,247);ctx.textAlign='left';ctx.fillText(ve&&blend>0?'입자 궤적 · Y축 확대':'입자 궤적',left,12);
+  ctx.fillText(translate(run.timeLabel||'생성 시간 u = 1 − τ'),(left+right)/2,247);ctx.textAlign='left';ctx.fillText(translate(ve&&blend>0?'입자 궤적 · Y축 확대':'입자 궤적'),left,12);
   const trace=(j,method)=>{ctx.beginPath();for(let f=start;f<=frame;f++){const x=mapX(f),y=mapY(run.states[(method*run.frames+f)*run.particles+j]);if(f===start)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();};
   ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
   for(const m of methods){
@@ -57,14 +58,15 @@ function draw(canvas,run,methods,frame,highlight,particle) {
   });
   ctx.strokeStyle='#33483c';ctx.lineWidth=1.4;ctx.setLineDash([4,3]);ctx.beginPath();for(let i=0;i<=150;i++){const x=low+(high-low)*i/150;if(i===0)ctx.moveTo(hx(x),hy(targetDensity(x,run.condition)));else ctx.lineTo(hx(x),hy(targetDensity(x,run.condition)));}ctx.stroke();ctx.setLineDash([]);
   if(highlight)for(const m of methods){ctx.strokeStyle=run.methods?.[m]?.color||color;const x=hx(samples(run,m,frame)[particle]);ctx.beginPath();ctx.moveTo(x,bottom);ctx.lineTo(x,top);ctx.stroke();}
-  ctx.fillStyle='#718079';ctx.textAlign='left';ctx.fillText('현재 histogram',hLeft,12);ctx.textAlign='center';ctx.fillText('위치 x · 점선 = 목표 p_data',(hLeft+hRight)/2,247);
+  ctx.fillStyle='#718079';ctx.textAlign='left';ctx.fillText(translate('현재 histogram'),hLeft,12);ctx.textAlign='center';ctx.fillText(translate('위치 x · 점선 = 목표 p_data'),(hLeft+hRight)/2,247);
   for(let i=0;i<=2;i++){const x=low+(high-low)*i/2;ctx.fillText(x.toFixed(1),hx(x),229);}
   return {left,right,top,bottom,start,startTime,low,high};
 }
 function PropagationPlot({run,method=0,methods,frame,highlight,particle,onSelect}) {
+  const language=useLanguage();
   const selected=methods||[method],methodKey=selected.join(',');
   const ref=useRef(null),geometry=useRef(null);
-  useEffect(()=>{let raf;const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{geometry.current=draw(ref.current,run,selected,frame,highlight,particle);});};const observer=new ResizeObserver(render);observer.observe(ref.current);render();return()=>{observer.disconnect();cancelAnimationFrame(raf);};},[run,methodKey,frame,highlight,particle]);
+  useEffect(()=>{let raf;const render=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{geometry.current=draw(ref.current,run,selected,frame,highlight,particle);});};const observer=new ResizeObserver(render);observer.observe(ref.current);render();return()=>{observer.disconnect();cancelAnimationFrame(raf);};},[run,methodKey,frame,highlight,particle,language]);
   return <div className="score-plot-scroll"><canvas ref={ref} className={`score-plot ${highlight?'selectable':''}`} role="img" title={highlight?'옅은 점선: 선택한 입자의 시작점과 최종 끝점을 잇는 일정 속도 기준 직선':undefined} aria-label={`${methods?'Teacher와 Reflow 통합 비교':run.methods?.[method]?.label || `${method<2?'VP':'VE'} ${method%2?'PF ODE':'Reverse SDE'}`} 현재 시간 궤적과 histogram`}
     onClick={e=>{if(!highlight||!geometry.current)return;const rect=e.currentTarget.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,g=geometry.current;if(x<g.left||x>g.right)return;const f=Math.min(frame,Math.max(g.start,Math.round((g.startTime+(x-g.left)/(g.right-g.left)*(run.times.at(-1)-g.startTime))/run.times.at(-1)*(run.frames-1))));let best=run.traces[0],distance=Infinity;for(const m of selected)for(const j of run.traces){const value=run.states[(m*run.frames+f)*run.particles+j],screenY=g.bottom-(value-g.low)/(g.high-g.low)*(g.bottom-g.top),d=Math.abs(y-screenY);if(d<distance){best=j;distance=d;}}onSelect(best);}}/></div>;
 }
